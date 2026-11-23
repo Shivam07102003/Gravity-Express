@@ -27,33 +27,41 @@ public class PlayerMovement : MonoBehaviour
     {
         if (planet == null) return;
 
-        Vector3 up = (transform.position - planet.position).normalized;
+        Vector3 up =
+            (transform.position - planet.position).normalized;
 
         float horizontal = Input.GetAxisRaw("Horizontal");
         float vertical = Input.GetAxisRaw("Vertical");
 
         Vector3 moveDirection =
-            (transform.right * horizontal +
-             transform.forward * vertical);
+            transform.right * horizontal +
+            transform.forward * vertical;
 
-        moveDirection = Vector3.ProjectOnPlane(
-            moveDirection, up).normalized;
+        moveDirection =
+            Vector3.ProjectOnPlane(moveDirection, up).normalized;
 
-        Vector3 radialVelocity =
+        // Preserve gravity and jumping velocity
+        Vector3 verticalVelocity =
             Vector3.Project(rb.linearVelocity, up);
 
         rb.linearVelocity =
-            moveDirection * moveSpeed + radialVelocity;
+            moveDirection * moveSpeed + verticalVelocity;
 
+        // Check if standing on planet
         bool grounded = Physics.Raycast(
             transform.position,
             -up,
-            groundCheckDistance
+            groundCheckDistance,
+            ~0,
+            QueryTriggerInteraction.Ignore
         );
 
         if (jumpRequested && grounded)
         {
-            rb.AddForce(up * jumpForce, ForceMode.VelocityChange);
+            rb.AddForce(
+                up * jumpForce,
+                ForceMode.VelocityChange
+            );
         }
 
         jumpRequested = false;
