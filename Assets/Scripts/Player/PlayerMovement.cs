@@ -4,13 +4,18 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerMovement : MonoBehaviour
 {
+    [Header("References")]
     public Transform planet;
+    public Transform cameraTransform;
+
+    [Header("Movement")]
     public float moveSpeed = 5f;
     public float jumpForce = 7f;
     public float groundCheckDistance = 1.2f;
 
     private Rigidbody rb;
     private bool jumpRequested;
+    private Vector2 movementInput;
 
     void Awake()
     {
@@ -19,35 +24,51 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        movementInput = new Vector2(
+            Input.GetAxisRaw("Horizontal"),
+            Input.GetAxisRaw("Vertical")
+        );
+
         if (Input.GetKeyDown(KeyCode.Space))
+        {
             jumpRequested = true;
+        }
     }
 
     void FixedUpdate()
     {
-        if (planet == null) return;
+        if (planet == null || cameraTransform == null)
+            return;
 
         Vector3 up =
-            (transform.position - planet.position).normalized;
+            (rb.position - planet.position).normalized;
 
-        float horizontal = Input.GetAxisRaw("Horizontal");
-        float vertical = Input.GetAxisRaw("Vertical");
+        // Camera direction projected onto planet surface
+        Vector3 forward = Vector3.ProjectOnPlane(
+            cameraTransform.forward, up
+        ).normalized;
 
+        Vector3 right = Vector3.ProjectOnPlane(
+            cameraTransform.right, up
+        ).normalized;
+
+        // Camera-relative movement
         Vector3 moveDirection =
-            transform.right * horizontal +
-            transform.forward * vertical;
+            forward * movementInput.y +
+            right * movementInput.x;
 
-        moveDirection =
-            Vector3.ProjectOnPlane(moveDirection, up).normalized;
+        moveDirection = Vector3.ClampMagnitude(
+            moveDirection, 1f
+        );
 
-        // Preserve gravity and jumping velocity
-        Vector3 verticalVelocity =
+        // Preserve jumping and gravity velocity
+        Vector3 radialVelocity =
             Vector3.Project(rb.linearVelocity, up);
 
         rb.linearVelocity =
-            moveDirection * moveSpeed + verticalVelocity;
+            moveDirection * moveSpeed + radialVelocity;
 
-        // Check if standing on planet
+        // Check if touching ground
         bool grounded = Physics.Raycast(
             transform.position,
             -up,

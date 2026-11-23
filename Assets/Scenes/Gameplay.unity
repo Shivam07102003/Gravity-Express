@@ -271,8 +271,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCamera
   target: {fileID: 587117535}
   distance: 8
-  height: 3
-  smoothSpeed: 5
+  height: 2
+  mouseSensitivity: 3
+  smoothSpeed: 8
+  minPitch: -30
+  maxPitch: 70
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -572,6 +575,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   planet: {fileID: 1838843657}
+  cameraTransform: {fileID: 330585546}
   moveSpeed: 5
   jumpForce: 7
   groundCheckDistance: 1.2
