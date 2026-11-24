@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 6b7dbd2528aa417ea063b5315c649b77
+ModelImporter:
+  serializedVersion: 22200
+  internalIDToNameTable:
+  - first:
+      43: 4300000
+    second: Asteroid
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+  meshes:
+    globalScale: 1
+    useFileScale: 1
+    addColliders: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
