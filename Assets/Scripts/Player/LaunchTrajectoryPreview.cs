@@ -1,0 +1,215 @@
+
+using UnityEngine;
+
+[RequireComponent(typeof(LineRenderer))]
+public class LaunchTrajectoryPreview : MonoBehaviour
+{
+    [Header("References")]
+    public PowerBoots boots;
+    public Rigidbody playerRigidbody;
+    public PlanetBody[] planets;
+
+    [Header("Prediction")]
+    [Range(20, 400)]
+    public int predictionSteps = 220;
+
+    [Range(0.01f, 0.1f)]
+    public float timeStep = 0.04f;
+
+    public LayerMask planetSurfaceMask;
+
+    [Header("Appearance")]
+    public float lineWidth = 0.12f;
+    public Color trajectoryColor = Color.yellow;
+    public float landingMarkerSize = 1.2f;
+
+    private LineRenderer line;
+    private GameObject landingMarker;
+    private Material previewMaterial;
+
+    private void Awake()
+    {
+        line = GetComponent<LineRenderer>();
+
+        if (boots == null)
+            boots = GetComponent<PowerBoots>();
+
+        if (playerRigidbody == null)
+            playerRigidbody = GetComponent<Rigidbody>();
+
+        Shader shader = Shader.Find("Sprites/Default");
+
+        if (shader == null)
+            shader = Shader.Find(
+                "Universal Render Pipeline/Unlit"
+            );
+
+        if (shader != null)
+        {
+            previewMaterial = new Material(shader);
+            previewMaterial.color = Color.white;
+            line.material = previewMaterial;
+        }
+
+        line.useWorldSpace = true;
+        line.loop = false;
+        line.startWidth = lineWidth;
+        line.endWidth = lineWidth;
+        line.startColor = trajectoryColor;
+        line.endColor = trajectoryColor;
+        line.numCapVertices = 4;
+
+        CreateLandingMarker();
+
+        line.enabled = false;
+    }
+
+    private void CreateLandingMarker()
+    {
+        landingMarker = GameObject.CreatePrimitive(
+            PrimitiveType.Sphere
+        );
+
+        landingMarker.name = "PredictedLandingMarker";
+
+        Collider markerCollider =
+            landingMarker.GetComponent<Collider>();
+
+        if (markerCollider != null)
+            Destroy(markerCollider);
+
+        landingMarker.transform.localScale =
+            Vector3.one * landingMarkerSize;
+
+        Renderer markerRenderer =
+            landingMarker.GetComponent<Renderer>();
+
+        if (previewMaterial != null)
+            markerRenderer.material = previewMaterial;
+
+        markerRenderer.shadowCastingMode =
+            UnityEngine.Rendering.ShadowCastingMode.Off;
+
+        landingMarker.SetActive(false);
+    }
+
+    private void LateUpdate()
+    {
+        if (boots == null || playerRigidbody == null ||
+            !boots.IsCharging)
+        {
+            line.enabled = false;
+
+            if (landingMarker != null)
+                landingMarker.SetActive(false);
+
+            return;
+        }
+
+        PredictTrajectory();
+    }
+
+    private void PredictTrajectory()
+    {
+        line.enabled = true;
+        line.startWidth = lineWidth;
+        line.endWidth = lineWidth;
+        line.startColor = trajectoryColor;
+        line.endColor = trajectoryColor;
+
+        Vector3 position = playerRigidbody.position;
+
+        // A VelocityChange impulse adds to current velocity.
+        Vector3 velocity =
+            playerRigidbody.linearVelocity +
+            boots.GetLaunchImpulse();
+
+        line.positionCount = predictionSteps + 1;
+        line.SetPosition(0, position);
+
+        bool foundLanding = false;
+        Vector3 landingPosition = Vector3.zero;
+
+        int usedPoints = 1;
+
+        for (int step = 1; step <= predictionSteps; step++)
+        {
+            Vector3 acceleration =
+                CalculateGravity(position);
+
+            // Semi-implicit Euler integration.
+            velocity += acceleration * timeStep;
+
+            Vector3 nextPosition =
+                position + velocity * timeStep;
+
+            if (Physics.Linecast(
+                position,
+                nextPosition,
+                out RaycastHit hit,
+                planetSurfaceMask,
+                QueryTriggerInteraction.Ignore))
+            {
+                line.SetPosition(step, hit.point);
+                usedPoints++;
+
+                landingPosition = hit.point;
+                foundLanding = true;
+                break;
+            }
+
+            position = nextPosition;
+
+            line.SetPosition(step, position);
+            usedPoints++;
+        }
+
+        line.positionCount = usedPoints;
+
+        landingMarker.SetActive(foundLanding);
+
+        if (foundLanding)
+        {
+            landingMarker.transform.position =
+                landingPosition;
+        }
+    }
+
+    private Vector3 CalculateGravity(Vector3 position)
+    {
+        PlanetBody strongestPlanet = null;
+        float strongestGravity = 0f;
+
+        foreach (PlanetBody planet in planets)
+        {
+            if (planet == null ||
+                !planet.isActiveAndEnabled)
+                continue;
+
+            float strength =
+                planet.GetGravityStrengthAt(position);
+
+            if (strength > strongestGravity)
+            {
+                strongestGravity = strength;
+                strongestPlanet = planet;
+            }
+        }
+
+        if (strongestPlanet == null)
+            return Vector3.zero;
+
+        return strongestPlanet.GetGravityDirection(
+            position
+        ) * strongestGravity;
+    }
+
+    private void OnDestroy()
+    {
+        if (landingMarker != null)
+            Destroy(landingMarker);
+
+        if (previewMaterial != null)
+            Destroy(previewMaterial);
+    }
+}

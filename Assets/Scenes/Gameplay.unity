@@ -419,6 +419,9 @@ GameObject:
   - component: {fileID: 587117536}
   - component: {fileID: 587117537}
   - component: {fileID: 587117538}
+  - component: {fileID: 587117539}
+  - component: {fileID: 587117541}
+  - component: {fileID: 587117540}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -451,8 +454,8 @@ Rigidbody:
   m_UseGravity: 0
   m_IsKinematic: 0
   m_Interpolate: 1
-  m_Constraints: 0
-  m_CollisionDetection: 1
+  m_Constraints: 112
+  m_CollisionDetection: 2
 --- !u!136 &587117532
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -564,8 +567,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9642667e9230584ca5ed7f12153ba89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetGravity
+  planetTag: Planet
+  refreshInterval: 2
+  alignmentSpeed: 9
+  switchAdvantage: 1.15
+  turningSpeed: 150
+  logPlanetChanges: 1
   planet: {fileID: 1838843657}
-  gravityStrength: 20
 --- !u!114 &587117537
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -578,12 +586,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41f1aedbf796cb245af726f6fdcbd48d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  planet: {fileID: 1838843657}
-  cameraTransform: {fileID: 330585546}
+  planetGravity: {fileID: 0}
+  powerBoots: {fileID: 0}
   moveSpeed: 5
-  jumpForce: 7
-  turnSpeed: 6
-  groundCheckDistance: 1.2
+  jumpVelocity: 7
+  groundCheckDistance: 1.7
+  planetSurfaceLayers:
+    serializedVersion: 2
+    m_Bits: 128
 --- !u!114 &587117538
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -598,6 +608,179 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PackagePickup
   holdPoint: {fileID: 1046317385}
   pickupRange: 2
+--- !u!114 &587117539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587117530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5092e9d6ac0d0b84e8f22a7e568d3c1f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PowerBoots
+  cameraTransform: {fileID: 330585546}
+  playerMovement: {fileID: 587117537}
+  planetGravity: {fileID: 587117536}
+  maxChargeTime: 1.6
+  minimumPower: 21
+  maximumPower: 42
+  selectedPower: 30
+  lowestSelectablePower: 5
+  highestSelectablePower: 60
+  scrollPowerStep: 2
+  upwardWeight: 0.85
+  forwardWeight: 1.5
+  minimumUpwardAngle: 0.25
+  steeringAcceleration: 3
+  totalSteeringBudget: 5
+  minimumFlightTime: 0.35
+  groundCheckDistance: 1.7
+  groundLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  recoverKey: 114
+--- !u!114 &587117540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587117530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62476e6e05b3577408c1ca0ba08b624c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LaunchTrajectoryPreview
+  boots: {fileID: 587117539}
+  playerRigidbody: {fileID: 587117531}
+  planets:
+  - {fileID: 1838843658}
+  - {fileID: 1900000015}
+  - {fileID: 1940000005}
+  - {fileID: 1940000015}
+  - {fileID: 1940000025}
+  - {fileID: 1940000035}
+  - {fileID: 1900000005}
+  predictionSteps: 220
+  timeStep: 0.04
+  planetSurfaceMask:
+    serializedVersion: 2
+    m_Bits: 128
+  lineWidth: 0.12
+  trajectoryColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  landingMarkerSize: 1.2
+--- !u!120 &587117541
+LineRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587117530}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 0
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 0}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_Positions:
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 0, z: 1}
+  m_Parameters:
+    serializedVersion: 3
+    widthMultiplier: 1
+    widthCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    colorGradient:
+      serializedVersion: 2
+      key0: {r: 1, g: 1, b: 1, a: 1}
+      key1: {r: 1, g: 1, b: 1, a: 1}
+      key2: {r: 0, g: 0, b: 0, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 65535
+      ctime2: 0
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 2
+      m_NumAlphaKeys: 2
+    numCornerVertices: 0
+    numCapVertices: 0
+    alignment: 0
+    textureMode: 0
+    textureScale: {x: 1, y: 1}
+    shadowBias: 0.5
+    generateLightingData: 0
+  m_UseWorldSpace: 1
+  m_Loop: 0
+  m_ApplyActiveColorSpace: 1
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -767,6 +950,65 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 587117535}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1124321844
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1124321846}
+  - component: {fileID: 1124321845}
+  m_Layer: 0
+  m_Name: PlanetAutoManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1124321845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1124321844}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab666a194a0a69f479fd193fbe4a37ae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetAutoManager
+  planetTag: Planet
+  refreshInterval: 2
+  atmosphereMaterial: {fileID: 2100000, guid: 8f79a0fdd7775664bbbfdcbd07ef1184, type: 2}
+  radiusMultiplier: 1
+  planetAColor: {r: 0.2627451, g: 0.8392157, b: 0.627451, a: 1}
+  planetBColor: {r: 0.9019608, g: 0.41960785, b: 0.33333334, a: 1}
+  planetCColor: {r: 0.45490196, g: 0.78431374, b: 0.9529412, a: 1}
+  planetDColor: {r: 0.50980395, g: 0.6156863, b: 0.73333335, a: 1}
+  planetEColor: {r: 0.95686275, g: 0.67058825, b: 0.38431373, a: 1}
+  planetFColor: {r: 0.7019608, g: 0.54509807, b: 1, a: 1}
+  planetGColor: {r: 0.33333334, g: 0.8392157, b: 0.75686276, a: 1}
+  defaultAtmosphereColor: {r: 0.39215687, g: 0.74509805, b: 1, a: 1}
+  playerGravity: {fileID: 587117536}
+  trajectoryPreview: {fileID: 587117540}
+  logDetectedPlanets: 1
+--- !u!4 &1124321846
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1124321844}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 14.38684, y: 0, z: 1.95011}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1198127598
 GameObject:
@@ -964,8 +1206,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1381303359}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4, y: 4, z: 0}
+  m_LocalRotation: {x: -0.04844313, y: 0.05752307, z: -0.31363976, w: 0.9465593}
+  m_LocalPosition: {x: -3.4, y: 10, z: 0.86}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -974,7 +1216,7 @@ Transform:
   - {fileID: 1930000061}
   - {fileID: 1930000121}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -3.189, y: 8.019, z: -36.889}
 --- !u!114 &1381303364
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1260,9 +1502,10 @@ GameObject:
   - component: {fileID: 1838843656}
   - component: {fileID: 1838843655}
   - component: {fileID: 1838843654}
-  m_Layer: 0
-  m_Name: Planet
-  m_TagString: Untagged
+  - component: {fileID: 1838843658}
+  m_Layer: 7
+  m_Name: Planet_A
+  m_TagString: Planet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1355,11 +1598,31 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 10, y: 10, z: 10}
+  m_LocalScale: {x: 20, y: 20, z: 20}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2017634337}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1838843658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1838843653}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
+  surfaceCollider: {fileID: 1838843654}
+  fallbackSurfaceRadius: 10
+  gravityStrength: 10
+  gravityRange: 9
+  edgeFadeDistance: 10
+  showGravityBoundary: 1
+  boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
 --- !u!1 &1900000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1372,9 +1635,10 @@ GameObject:
   - component: {fileID: 1900000003}
   - component: {fileID: 1900000002}
   - component: {fileID: 1900000001}
-  m_Layer: 0
+  - component: {fileID: 1900000005}
+  m_Layer: 7
   m_Name: Planet_B
-  m_TagString: Untagged
+  m_TagString: Planet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1466,12 +1730,31 @@ Transform:
   m_GameObject: {fileID: 1900000000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16, y: 0, z: 0}
-  m_LocalScale: {x: 8, y: 8, z: 8}
+  m_LocalPosition: {x: 107.8, y: 0, z: 23.8}
+  m_LocalScale: {x: 16, y: 16, z: 16}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1900000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
+  surfaceCollider: {fileID: 1900000001}
+  fallbackSurfaceRadius: 10
+  gravityStrength: 16
+  gravityRange: 8
+  edgeFadeDistance: 9
+  showGravityBoundary: 1
+  boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
 --- !u!1 &1900000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -1484,9 +1767,10 @@ GameObject:
   - component: {fileID: 1900000013}
   - component: {fileID: 1900000012}
   - component: {fileID: 1900000011}
-  m_Layer: 0
+  - component: {fileID: 1900000015}
+  m_Layer: 7
   m_Name: Planet_C
-  m_TagString: Untagged
+  m_TagString: Planet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1577,13 +1861,32 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1900000010}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -14, y: 3, z: 10}
-  m_LocalScale: {x: 6, y: 6, z: 6}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -151.7, y: 3, z: 28.6}
+  m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1900000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
+  surfaceCollider: {fileID: 1900000011}
+  fallbackSurfaceRadius: 10
+  gravityStrength: 12
+  gravityRange: 7
+  edgeFadeDistance: 8
+  showGravityBoundary: 1
+  boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
 --- !u!1 &1910000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1595,6 +1898,7 @@ GameObject:
   - component: {fileID: 1910000004}
   - component: {fileID: 1910000003}
   - component: {fileID: 1910000002}
+  - component: {fileID: 1910000005}
   m_Layer: 0
   m_Name: Asteroid_01
   m_TagString: Untagged
@@ -1668,12 +1972,33 @@ Transform:
   m_GameObject: {fileID: 1910000000}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7964349, y: -0.3921618, z: 0.3289251, w: 0.3220386}
-  m_LocalPosition: {x: 9, y: 7, z: 3}
+  m_LocalPosition: {x: 20.7, y: -3.1, z: 22.1}
   m_LocalScale: {x: 2.4, y: 1.7, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &1910000005
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1910000000}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5476679
+  m_Center: {x: -0.016450016, y: -0.01981252, z: 0.011231242}
 --- !u!1 &1910000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -1757,8 +2082,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1910000010}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.6062587, y: -0.0601775, z: -0.3438530, w: 0.7145587}
-  m_LocalPosition: {x: 12, y: -6, z: 7}
+  m_LocalRotation: {x: 0.6062587, y: -0.0601775, z: -0.343853, w: 0.7145587}
+  m_LocalPosition: {x: 66.4, y: -46.6, z: -16.8}
   m_LocalScale: {x: 1.4, y: 2, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1848,7 +2173,7 @@ Transform:
   m_GameObject: {fileID: 1910000020}
   serializedVersion: 2
   m_LocalRotation: {x: 0.0746857, y: -0.2887463, z: 0.1029421, w: -0.9489207}
-  m_LocalPosition: {x: -8, y: 9, z: 7}
+  m_LocalPosition: {x: 10.1, y: 11.6, z: 33.3}
   m_LocalScale: {x: 2, y: 1.4, z: 2.6}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1938,8 +2263,8 @@ Transform:
   m_GameObject: {fileID: 1910000030}
   serializedVersion: 2
   m_LocalRotation: {x: -0.1733582, y: -0.4836808, z: 0.8573823, w: -0.0299233}
-  m_LocalPosition: {x: -12, y: -5, z: -7}
-  m_LocalScale: {x: 1.7, y: 2.2, z: 1.6}
+  m_LocalPosition: {x: -32.8, y: -16, z: -5.5}
+  m_LocalScale: {x: 3.4, y: 4.4, z: 3.2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2028,7 +2353,7 @@ Transform:
   m_GameObject: {fileID: 1910000040}
   serializedVersion: 2
   m_LocalRotation: {x: -0.5200284, y: -0.5756973, z: -0.4962068, w: -0.3897716}
-  m_LocalPosition: {x: 4, y: 4, z: 15}
+  m_LocalPosition: {x: 53.6, y: 12.1, z: 11.8}
   m_LocalScale: {x: 3, y: 2, z: 2.4}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2118,7 +2443,7 @@ Transform:
   m_GameObject: {fileID: 1910000050}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5125279, y: -0.1365902, z: -0.7659021, w: 0.3633899}
-  m_LocalPosition: {x: 19, y: 6, z: -7}
+  m_LocalPosition: {x: 13.7, y: -11.5, z: -24.3}
   m_LocalScale: {x: 1.2, y: 1.6, z: 1.8}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2330,13 +2655,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1920000020}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.3826834, w: 0.9238795}
+  m_LocalRotation: {x: 0, y: 0, z: 0.38268343, w: 0.92387956}
   m_LocalPosition: {x: 0.325269, y: -0.325269, z: 0}
   m_LocalScale: {x: 1.35, y: 0.15, z: 1.35}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1381303363}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 45}
 --- !u!33 &1920000022
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -2676,9 +3001,10 @@ GameObject:
   - component: {fileID: 1940000003}
   - component: {fileID: 1940000002}
   - component: {fileID: 1940000001}
-  m_Layer: 0
+  - component: {fileID: 1940000005}
+  m_Layer: 7
   m_Name: Planet_D
-  m_TagString: Untagged
+  m_TagString: Planet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2770,12 +3096,31 @@ Transform:
   m_GameObject: {fileID: 1940000000}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 24}
-  m_LocalScale: {x: 10, y: 10, z: 10}
+  m_LocalPosition: {x: -41.8, y: 0, z: 122.4}
+  m_LocalScale: {x: 30, y: 30, z: 30}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1940000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
+  surfaceCollider: {fileID: 1940000001}
+  fallbackSurfaceRadius: 10
+  gravityStrength: 50
+  gravityRange: 18
+  edgeFadeDistance: 12
+  showGravityBoundary: 1
+  boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
 --- !u!1 &1940000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -2788,9 +3133,10 @@ GameObject:
   - component: {fileID: 1940000013}
   - component: {fileID: 1940000012}
   - component: {fileID: 1940000011}
-  m_Layer: 0
+  - component: {fileID: 1940000015}
+  m_Layer: 7
   m_Name: Planet_E
-  m_TagString: Untagged
+  m_TagString: Planet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2882,12 +3228,31 @@ Transform:
   m_GameObject: {fileID: 1940000010}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 27, y: 5, z: 19}
-  m_LocalScale: {x: 7, y: 7, z: 7}
+  m_LocalPosition: {x: 55.3, y: 5, z: 94.7}
+  m_LocalScale: {x: 12, y: 12, z: 12}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1940000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
+  surfaceCollider: {fileID: 1940000011}
+  fallbackSurfaceRadius: 10
+  gravityStrength: 7
+  gravityRange: 6
+  edgeFadeDistance: 8
+  showGravityBoundary: 1
+  boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
 --- !u!1 &1940000020
 GameObject:
   m_ObjectHideFlags: 0
@@ -2900,9 +3265,10 @@ GameObject:
   - component: {fileID: 1940000023}
   - component: {fileID: 1940000022}
   - component: {fileID: 1940000021}
-  m_Layer: 0
+  - component: {fileID: 1940000025}
+  m_Layer: 7
   m_Name: Planet_F
-  m_TagString: Untagged
+  m_TagString: Planet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2994,12 +3360,31 @@ Transform:
   m_GameObject: {fileID: 1940000020}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -24, y: -3, z: -12}
-  m_LocalScale: {x: 8, y: 8, z: 8}
+  m_LocalPosition: {x: -94.3, y: -3, z: -78.5}
+  m_LocalScale: {x: 18, y: 18, z: 18}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1940000025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940000020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
+  surfaceCollider: {fileID: 1940000021}
+  fallbackSurfaceRadius: 10
+  gravityStrength: 14
+  gravityRange: 9
+  edgeFadeDistance: 6
+  showGravityBoundary: 1
+  boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
 --- !u!1 &1940000030
 GameObject:
   m_ObjectHideFlags: 0
@@ -3012,9 +3397,10 @@ GameObject:
   - component: {fileID: 1940000033}
   - component: {fileID: 1940000032}
   - component: {fileID: 1940000031}
-  m_Layer: 0
+  - component: {fileID: 1940000035}
+  m_Layer: 7
   m_Name: Planet_G
-  m_TagString: Untagged
+  m_TagString: Planet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -3106,12 +3492,136 @@ Transform:
   m_GameObject: {fileID: 1940000030}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5, y: 10, z: -23}
-  m_LocalScale: {x: 6, y: 6, z: 6}
+  m_LocalPosition: {x: 52, y: 10, z: -88.3}
+  m_LocalScale: {x: 18, y: 18, z: 18}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1940000035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
+  surfaceCollider: {fileID: 1940000031}
+  fallbackSurfaceRadius: 10
+  gravityStrength: 18
+  gravityRange: 9
+  edgeFadeDistance: 8
+  showGravityBoundary: 1
+  boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
+--- !u!1 &2017634336
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2017634337}
+  - component: {fileID: 2017634339}
+  - component: {fileID: 2017634338}
+  - component: {fileID: 2017634340}
+  m_Layer: 7
+  m_Name: Atmosphere_A
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &2017634337
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017634336}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1838843657}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &2017634338
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017634336}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 8f79a0fdd7775664bbbfdcbd07ef1184, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &2017634339
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017634336}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &2017634340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2017634336}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10c2cd453d48e924c9579f9afd556b0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GravityAtmosphereShell
+  planet: {fileID: 1838843658}
+  radiusMultiplier: 0.05
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3119,19 +3629,20 @@ SceneRoots:
   - {fileID: 330585546}
   - {fileID: 410087041}
   - {fileID: 832575519}
-  - {fileID: 1838843657}
   - {fileID: 587117535}
   - {fileID: 1508901076}
   - {fileID: 1381303363}
-  - {fileID: 1900000004}
-  - {fileID: 1900000014}
   - {fileID: 1910000004}
   - {fileID: 1910000014}
   - {fileID: 1910000024}
   - {fileID: 1910000034}
   - {fileID: 1910000044}
   - {fileID: 1910000054}
+  - {fileID: 1838843657}
+  - {fileID: 1900000004}
+  - {fileID: 1900000014}
   - {fileID: 1940000004}
   - {fileID: 1940000014}
   - {fileID: 1940000024}
   - {fileID: 1940000034}
+  - {fileID: 1124321846}
