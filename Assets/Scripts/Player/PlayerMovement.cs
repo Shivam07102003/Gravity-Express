@@ -11,6 +11,9 @@ public class PlayerMovement : MonoBehaviour
     [Header("Ground Movement")]
     public float moveSpeed = 5f;
 
+    [Header("Footsteps")]
+    [SerializeField, Min(0.1f)] private float footstepInterval = 0.38f;
+
     [Header("Normal Jump")]
     public float jumpVelocity = 7f;
 
@@ -31,6 +34,7 @@ public class PlayerMovement : MonoBehaviour
     private float forwardInput;
     private float turnInput;
     private bool jumpRequested;
+    private float footstepTimer;
 
     public void ApplyKnockback(Vector3 velocityChange)
     {
@@ -87,6 +91,7 @@ public class PlayerMovement : MonoBehaviour
         // Power Boots retains full control of flight movement.
         if (flying)
         {
+            footstepTimer = 0f;
             jumpRequested = false;
             return;
         }
@@ -145,8 +150,26 @@ public class PlayerMovement : MonoBehaviour
             IsGrounded = false;
         }
 
+        UpdateFootsteps(IsGrounded && Mathf.Abs(forwardInput) > 0.1f);
         jumpRequested = false;
     }
+
+    private void UpdateFootsteps(bool walking)
+    {
+        if (!walking)
+        {
+            footstepTimer = 0f;
+            return;
+        }
+
+        footstepTimer -= Time.fixedDeltaTime;
+        if (footstepTimer > 0f)
+            return;
+
+        GameAudio.PlayFootstep();
+        footstepTimer = footstepInterval;
+    }
+
     private void UpdateGrounded()
     {
         Vector3 up = planetGravity != null
