@@ -33,6 +33,7 @@ public class AsteroidCollision : MonoBehaviour
         player.ApplyKnockback(
             knockbackDirection * knockbackStrength
         );
+        GameAudio.PlayAsteroidHit();
 
         lastCollisionTime = Time.time;
 

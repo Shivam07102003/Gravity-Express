@@ -21,6 +21,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void PlayGame()
     {
+        GameAudio.PlayUi();
         Time.timeScale = 1f;
 
         SceneManager.LoadScene(gameplaySceneName);
@@ -28,6 +29,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void OpenHowToPlay()
     {
+        GameAudio.PlayUi();
         if (howToPlayPanel != null)
         {
             EnsureHowToPlayContent();
@@ -37,6 +39,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void CloseHowToPlay()
     {
+        GameAudio.PlayUi();
         if (howToPlayPanel != null)
             howToPlayPanel.SetActive(false);
     }
@@ -110,6 +113,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void QuitGame()
     {
+        GameAudio.PlayUi();
         Debug.Log("Quit Game");
 
         Application.Quit();

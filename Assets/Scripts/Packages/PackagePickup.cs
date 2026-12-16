@@ -101,6 +101,7 @@ public class PackagePickup : MonoBehaviour
         if (impactSpeed < dangerousSpeed)
         {
             carriedPackage.Slip(0, slipDirection);
+            GameAudio.PlayLanding();
             return;
         }
 
@@ -185,6 +186,7 @@ public class PackagePickup : MonoBehaviour
         {
             carriedPackage.Drop();
             carriedPackage = null;
+            GameAudio.PlayDrop();
         }
     }
 
@@ -231,6 +233,7 @@ public class PackagePickup : MonoBehaviour
         {
             nearest.PickUp(holdPoint);
             carriedPackage = nearest;
+            GameAudio.PlayPickup();
 
             Debug.Log("Package picked up!");
         }
@@ -250,6 +253,7 @@ public class PackagePickup : MonoBehaviour
         delivered.transform.SetParent(null);
         Destroy(delivered.gameObject);
 
+        GameAudio.PlayDelivery();
         FindAnyObjectByType<PauseMenuManager>()?.ShowDeliveryResults(condition);
 
         Debug.Log("DELIVERY SUCCESSFUL!");

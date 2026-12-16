@@ -92,6 +92,7 @@ public class Package : MonoBehaviour
     {
         Drop();
         Condition = Mathf.Max(0, Condition - damage);
+        GameAudio.PlayDamage();
         if (TryGetComponent(out PackageGravity gravity))
             gravity.planet = planet.transform;
         rb.linearVelocity = velocity;

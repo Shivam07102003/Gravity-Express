@@ -48,6 +48,7 @@ public class PauseMenuManager : MonoBehaviour
             return;
 
         isPaused = true;
+        GameAudio.PlayUi();
 
         Time.timeScale = 0f;
 
@@ -64,6 +65,7 @@ public class PauseMenuManager : MonoBehaviour
             return;
 
         isPaused = false;
+        GameAudio.PlayUi();
 
         Time.timeScale = 1f;
 
@@ -200,6 +202,7 @@ public class PauseMenuManager : MonoBehaviour
 
     public void RestartGame()
     {
+        GameAudio.PlayUi();
         Time.timeScale = 1f;
 
         Scene currentScene =
@@ -210,6 +213,7 @@ public class PauseMenuManager : MonoBehaviour
 
     public void ReturnToMainMenu()
     {
+        GameAudio.PlayUi();
         Time.timeScale = 1f;
 
         Cursor.lockState = CursorLockMode.None;

@@ -276,6 +276,7 @@ public class PowerBoots : MonoBehaviour
             impulse,
             ForceMode.VelocityChange
         );
+        GameAudio.PlayLaunch();
 
         Debug.Log(
             "Power Boots launched with power " +
@@ -417,6 +418,7 @@ public class PowerBoots : MonoBehaviour
             return;
 
         EndFlight();
+        GameAudio.PlayLanding();
 
         Debug.Log("Landed on " + planet.name);
     }
