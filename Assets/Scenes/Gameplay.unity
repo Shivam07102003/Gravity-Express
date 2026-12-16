@@ -4477,6 +4477,7 @@ GameObject:
   - component: {fileID: 1940000012}
   - component: {fileID: 1940000011}
   - component: {fileID: 1940000015}
+  - component: {fileID: 1940000016}
   m_Layer: 7
   m_Name: Planet_E
   m_TagString: Planet
@@ -4591,11 +4592,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1940000011}
   fallbackSurfaceRadius: 10
-  gravityStrength: 7
+  gravityStrength: 12
   gravityRange: 6
-  edgeFadeDistance: 8
+  edgeFadeDistance: 4
   showGravityBoundary: 1
   boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
+--- !u!114 &1940000016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1940000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f87b3d47ee070c41befdaca88156b2d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetAsteroidField
+  asteroidPrefabs:
+  - {fileID: 5940646219081934038, guid: 2ab438d662f068f49a50b945d7a706d2, type: 3}
+  asteroidCount: 6
+  planetBody: {fileID: 1940000015}
+  auraClearance: 1
+  orbitWidth: 6
+  minOrbitSpeed: 5
+  maxOrbitSpeed: 15
+  maximumOrbitTilt: 90
+  minAsteroidScale: 2
+  maxAsteroidScale: 6
+  minRotationSpeed: 15
+  maxRotationSpeed: 60
+  randomSeed: 12346
+  generateOnStart: 1
 --- !u!1 &1940000020
 GameObject:
   m_ObjectHideFlags: 0
