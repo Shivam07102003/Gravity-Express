@@ -18,6 +18,12 @@ public class PlayerMovement : MonoBehaviour
     public float groundCheckDistance = 1.7f;
     public LayerMask planetSurfaceLayers = ~0;
 
+    [Header("Knockback Settings")]
+    public float knockbackDuration = 0.25f;
+
+    private Vector3 knockbackVelocity;
+    private float knockbackTimer;
+
     public bool IsGrounded { get; private set; }
 
     private Rigidbody rb;
@@ -25,6 +31,12 @@ public class PlayerMovement : MonoBehaviour
     private float forwardInput;
     private float turnInput;
     private bool jumpRequested;
+
+    public void ApplyKnockback(Vector3 velocityChange)
+    {
+        knockbackVelocity = velocityChange;
+        knockbackTimer = knockbackDuration;
+    }
 
     private void Awake()
     {
@@ -54,16 +66,23 @@ public class PlayerMovement : MonoBehaviour
             powerBoots != null &&
             powerBoots.IsFlying;
 
-        // Let PlanetGravity turn the astronaut.
-        // Turn on ground, but don't rotate with A/D
-        // during Power Boots flight.
+        // PlanetGravity controls astronaut orientation.
         if (planetGravity != null)
         {
             planetGravity.TurnInput =
                 flying ? 0f : turnInput;
         }
 
-        // Never overwrite Power Boots velocity.
+        // Reduce knockback timer.
+        if (knockbackTimer > 0f)
+        {
+            knockbackTimer = Mathf.Max(
+                0f,
+                knockbackTimer - Time.fixedDeltaTime
+            );
+        }
+
+        // Power Boots retains full control of flight movement.
         if (flying)
         {
             jumpRequested = false;
@@ -74,7 +93,7 @@ public class PlayerMovement : MonoBehaviour
             ? planetGravity.Up
             : transform.up;
 
-        // Only apply walking velocity on ground.
+        // Normal walking only when grounded.
         if (IsGrounded)
         {
             Vector3 forward =
@@ -87,12 +106,27 @@ public class PlayerMovement : MonoBehaviour
 
             Vector3 verticalVelocity =
                 Vector3.Project(
-                    velocity, up
+                    velocity,
+                    up
                 );
 
             Vector3 walkingVelocity =
                 forward *
                 (forwardInput * moveSpeed);
+
+            // Preserve knockback briefly instead of
+            // immediately overwriting it.
+            if (knockbackTimer > 0f)
+            {
+                float knockbackFactor =
+                    knockbackTimer /
+                    Mathf.Max(knockbackDuration, 0.001f);
+
+                walkingVelocity +=
+                    Vector3.ProjectOnPlane(
+                        knockbackVelocity, up
+                    ) * knockbackFactor;
+            }
 
             rb.linearVelocity =
                 verticalVelocity + walkingVelocity;
@@ -111,7 +145,6 @@ public class PlayerMovement : MonoBehaviour
 
         jumpRequested = false;
     }
-
     private void UpdateGrounded()
     {
         Vector3 up = planetGravity != null

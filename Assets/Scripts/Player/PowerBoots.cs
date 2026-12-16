@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -37,6 +36,9 @@ public class PowerBoots : MonoBehaviour
     public LayerMask groundLayers = ~0;
     public KeyCode recoverKey = KeyCode.R;
 
+    [Header("Checkpoint")]
+    public bool allowRecoveryAnytime = true;
+
     public bool IsFlying { get; private set; }
     public bool IsCharging => charging;
 
@@ -57,8 +59,12 @@ public class PowerBoots : MonoBehaviour
 
     private Vector2 movementInput;
 
+    // Saved launch checkpoint.
     private Vector3 savedLaunchPosition;
     private Quaternion savedLaunchRotation;
+    private PlanetBody savedLaunchPlanet;
+
+    private bool hasCheckpoint;
 
     private void Awake()
     {
@@ -83,7 +89,18 @@ public class PowerBoots : MonoBehaviour
             Input.GetAxisRaw("Vertical")
         );
 
-        // Scroll to increase or decrease jump strength.
+        // Recovery works even if IsFlying became false.
+        if (Input.GetKeyDown(recoverKey))
+        {
+            if (hasCheckpoint &&
+                (allowRecoveryAnytime || IsFlying))
+            {
+                Recover();
+                return;
+            }
+        }
+
+        // Scroll to adjust jump power.
         if (!IsFlying)
         {
             float scroll =
@@ -103,12 +120,7 @@ public class PowerBoots : MonoBehaviour
         }
 
         if (IsFlying)
-        {
-            if (Input.GetKeyDown(recoverKey))
-                Recover();
-
             return;
-        }
 
         if (Input.GetKeyDown(KeyCode.LeftShift) &&
             Grounded())
@@ -220,7 +232,6 @@ public class PowerBoots : MonoBehaviour
             highestSelectablePower
         );
 
-        // Charging always matters, including low power.
         float minimum = Mathf.Min(
             minimumPower,
             maximum * 0.25f
@@ -237,8 +248,8 @@ public class PowerBoots : MonoBehaviour
 
     private void Launch()
     {
-        savedLaunchPosition = rb.position;
-        savedLaunchRotation = rb.rotation;
+        // Save checkpoint before launching.
+        SaveLaunchCheckpoint();
 
         Vector3 impulse = GetLaunchImpulse();
 
@@ -257,6 +268,62 @@ public class PowerBoots : MonoBehaviour
             "Power Boots launched with power " +
             impulse.magnitude.ToString("F1")
         );
+    }
+
+    private void SaveLaunchCheckpoint()
+    {
+        savedLaunchPosition = rb.position;
+        savedLaunchRotation = rb.rotation;
+
+        // Identify the planet underneath the astronaut.
+        savedLaunchPlanet = FindGroundPlanet();
+
+        hasCheckpoint = true;
+
+        Debug.Log(
+            "Checkpoint saved on " +
+            (savedLaunchPlanet != null
+                ? savedLaunchPlanet.name
+                : "unknown planet")
+        );
+    }
+
+    private PlanetBody FindGroundPlanet()
+    {
+        Vector3 up = transform.up;
+
+        Vector3 origin =
+            transform.position + up * 0.1f;
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            origin,
+            -up,
+            groundCheckDistance,
+            groundLayers,
+            QueryTriggerInteraction.Ignore
+        );
+
+        PlanetBody nearestPlanet = null;
+        float nearestDistance = float.MaxValue;
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider.transform == transform ||
+                hit.collider.transform.IsChildOf(transform))
+                continue;
+
+            PlanetBody planet =
+                hit.collider.GetComponentInParent<PlanetBody>();
+
+            if (planet != null &&
+                hit.distance < nearestDistance)
+            {
+                nearestDistance = hit.distance;
+                nearestPlanet = planet;
+            }
+        }
+
+        return nearestPlanet;
     }
 
     private void FixedUpdate()
@@ -352,15 +419,31 @@ public class PowerBoots : MonoBehaviour
 
     private void Recover()
     {
+        if (!hasCheckpoint)
+        {
+            Debug.LogWarning("No launch checkpoint saved.");
+            return;
+        }
+
+        // Stop the existing flight.
+        EndFlight();
+
+        // Restore last launch position.
         rb.position = savedLaunchPosition;
         rb.rotation = savedLaunchRotation;
 
+        // Remove all existing momentum.
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
-        EndFlight();
+        Physics.SyncTransforms();
 
-        Debug.Log("Returned to launch point.");
+        Debug.Log(
+            "Recovered to " +
+            (savedLaunchPlanet != null
+                ? savedLaunchPlanet.name
+                : "last launch position")
+        );
     }
 
     private void OnGUI()
