@@ -22,27 +22,6 @@ public class PlanetAutoManager : MonoBehaviour
     [Min(0.1f)]
     public float radiusMultiplier = 1f;
 
-    [Header("Manual Planet Colors")]
-    public Color planetAColor =
-        new Color32(67, 214, 160, 255);
-
-    public Color planetBColor =
-        new Color32(230, 107, 85, 255);
-
-    public Color planetCColor =
-        new Color32(116, 200, 243, 255);
-
-    public Color planetDColor =
-        new Color32(130, 157, 187, 255);
-
-    public Color planetEColor =
-        new Color32(244, 171, 98, 255);
-
-    public Color planetFColor =
-        new Color32(179, 139, 255, 255);
-
-    public Color planetGColor =
-        new Color32(85, 214, 193, 255);
 
     [Header("Fallback Color")]
     public Color defaultAtmosphereColor =
@@ -177,39 +156,6 @@ public class PlanetAutoManager : MonoBehaviour
                 foundPlanets.ToArray();
     }
 
-    // -----------------------------------------
-    // CHOOSE MANUAL PLANET COLOR
-    // -----------------------------------------
-
-    private Color GetAtmosphereColor(string planetName)
-    {
-        switch (planetName.Trim().ToUpperInvariant())
-        {
-            case "PLANET_A":
-                return planetAColor;
-
-            case "PLANET_B":
-                return planetBColor;
-
-            case "PLANET_C":
-                return planetCColor;
-
-            case "PLANET_D":
-                return planetDColor;
-
-            case "PLANET_E":
-                return planetEColor;
-
-            case "PLANET_F":
-                return planetFColor;
-
-            case "PLANET_G":
-                return planetGColor;
-
-            default:
-                return defaultAtmosphereColor;
-        }
-    }
 
     // -----------------------------------------
     // CREATE ATMOSPHERE
@@ -247,6 +193,15 @@ public class PlanetAutoManager : MonoBehaviour
             sphere.GetComponent<Renderer>();
 
         renderer.sharedMaterial = atmosphereMaterial;
+
+        var surface = body.GetComponent<MeshRenderer>();
+        var material = surface != null ? surface.sharedMaterial : null;
+        Color tint = material != null && material.HasProperty("_BaseColor")
+            ? material.GetColor("_BaseColor")
+            : defaultAtmosphereColor;
+        propertyBlock.Clear();
+        propertyBlock.SetColor(AtmosphereColorID, tint);
+        renderer.SetPropertyBlock(propertyBlock);
 
         renderer.shadowCastingMode =
             UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -300,18 +255,6 @@ public class PlanetAutoManager : MonoBehaviour
         renderer.transform.localScale =
             Vector3.one * radius * 2f;
 
-        // Apply individual planet color.
-        Color auraColor =
-            GetAtmosphereColor(body.name);
-
-        propertyBlock.Clear();
-
-        propertyBlock.SetColor(
-            AtmosphereColorID,
-            auraColor
-        );
-
-        renderer.SetPropertyBlock(propertyBlock);
     }
 
     // -----------------------------------------

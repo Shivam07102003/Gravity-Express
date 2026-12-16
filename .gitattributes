@@ -134,6 +134,7 @@ Packages/packages-lock.json linguist-generated
 *.tif                   lfs
 *.tiff                  lfs
 *.webp                  lfs
+Assets/Materials/Planet_*Surface.png -filter -diff -merge -text
 
 # Compressed Archive
 *.7z                    lfs

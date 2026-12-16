@@ -131,8 +131,7 @@ public class PackagePickup : MonoBehaviour
 
     public bool DeliverPackage()
     {
-        if (carriedPackage == null ||
-            deliveryCompleted)
+        if (carriedPackage == null || deliveryCompleted)
             return false;
 
         Package delivered = carriedPackage;

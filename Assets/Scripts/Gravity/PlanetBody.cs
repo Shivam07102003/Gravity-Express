@@ -5,6 +5,8 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class PlanetBody : MonoBehaviour
 {
+    private void Start() => PlanetLandmarks.Build(this);
+
     [Header("Planet Surface")]
     public SphereCollider surfaceCollider;
     public float fallbackSurfaceRadius = 10f;

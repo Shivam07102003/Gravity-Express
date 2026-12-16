@@ -454,7 +454,7 @@ public class PowerBoots : MonoBehaviour
             return;
 
         GUI.Label(
-            new Rect(20, 20, 340, 25),
+            new Rect(15, PlanetMinimap.Bottom + 4, 340, 25),
             "BOOT POWER: " +
             selectedPower.ToString("F0") +
             " | Scroll to adjust"
@@ -464,19 +464,19 @@ public class PowerBoots : MonoBehaviour
             return;
 
         GUI.Label(
-            new Rect(20, 48, 330, 25),
+            new Rect(15, PlanetMinimap.Bottom + 32, 330, 25),
             "CHARGE: " +
             Mathf.RoundToInt(Charge01 * 100f) + "%"
         );
 
         GUI.Box(
-            new Rect(20, 78, 220, 24),
+            new Rect(15, PlanetMinimap.Bottom + 62, 220, 24),
             ""
         );
 
         GUI.Box(
             new Rect(
-                22, 80,
+                17, PlanetMinimap.Bottom + 64,
                 216f * Charge01,
                 20
             ),
