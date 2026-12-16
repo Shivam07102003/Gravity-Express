@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PackagePickup : MonoBehaviour
@@ -7,10 +8,58 @@ public class PackagePickup : MonoBehaviour
     public Transform holdPoint;
     public float pickupRange = 4f;
 
+    [Header("Landing Impact Speeds")]
+    [SerializeField, Min(0f)] private float roughSpeed = 8f;
+    [SerializeField, Min(0f)] private float dangerousSpeed = 14f;
+    [SerializeField, Min(0f)] private float hardSpeed = 22f;
+    [SerializeField, Min(0f)] private float crashSpeed = 32f;
+
     private Package carriedPackage;
     private bool deliveryCompleted = false;
+    private readonly HashSet<Collider> planetContacts = new();
 
     public bool HasPackage => carriedPackage != null;
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        PlanetBody planet = collision.collider.GetComponentInParent<PlanetBody>();
+        if (planet == null)
+            return;
+
+        bool firstContact = planetContacts.Count == 0;
+        planetContacts.Add(collision.collider);
+        if (!firstContact || !HasPackage || collision.contactCount == 0)
+            return;
+
+        Vector3 outward = (transform.position - planet.Center).normalized;
+        float speed = 0f;
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            Vector3 normal = collision.GetContact(i).normal;
+            if (Vector3.Dot(normal, outward) > 0.5f)
+                speed = Mathf.Max(speed, Mathf.Abs(Vector3.Dot(collision.relativeVelocity, normal)));
+        }
+
+        if (speed < roughSpeed)
+            return;
+
+        if (speed < dangerousSpeed)
+        {
+            carriedPackage.Slip();
+            return;
+        }
+
+        int damage = speed >= crashSpeed ? 20 : speed >= hardSpeed ? 10 : 5;
+        Vector3 forward = Vector3.ProjectOnPlane(transform.forward, outward).normalized;
+        Vector3 velocity = forward * (0.7f * damage) + outward * (2f + 0.2f * damage);
+        carriedPackage.DropFromImpact(planet, damage, velocity, transform.right * (0.55f * damage));
+        carriedPackage = null;
+    }
+
+    private void OnCollisionExit(Collision collision)
+    {
+        planetContacts.Remove(collision.collider);
+    }
 
     void Update()
     {
@@ -87,12 +136,15 @@ public class PackagePickup : MonoBehaviour
             return false;
 
         Package delivered = carriedPackage;
+        int condition = delivered.Condition;
 
         carriedPackage = null;
         deliveryCompleted = true;
 
         delivered.transform.SetParent(null);
         Destroy(delivered.gameObject);
+
+        FindAnyObjectByType<PauseMenuManager>()?.ShowDeliveryResults(condition);
 
         Debug.Log("DELIVERY SUCCESSFUL!");
 
@@ -101,15 +153,14 @@ public class PackagePickup : MonoBehaviour
 
     void OnGUI()
     {
+        if (deliveryCompleted || Time.timeScale == 0f)
+            return;
+
         string message = "";
 
-        if (deliveryCompleted)
+        if (carriedPackage != null)
         {
-            message = "DELIVERY COMPLETE!";
-        }
-        else if (carriedPackage != null)
-        {
-            message = "Press Q to Drop Package";
+            message = $"Package condition: {carriedPackage.Condition}%   |   Q: Drop";
         }
         else if (FindNearestPackage() != null)
         {
