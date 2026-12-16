@@ -84,6 +84,8 @@ public class PowerBoots : MonoBehaviour
 
     private void Update()
     {
+        if (Time.timeScale == 0f) return;
+
         movementInput = new Vector2(
             Input.GetAxisRaw("Horizontal"),
             Input.GetAxisRaw("Vertical")

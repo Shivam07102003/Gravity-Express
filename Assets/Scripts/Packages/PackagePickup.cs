@@ -14,6 +14,8 @@ public class PackagePickup : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0f) return;
+
         if (deliveryCompleted) return;
 
         if (Input.GetKeyDown(KeyCode.E) &&
