@@ -17,6 +17,45 @@ public class Package : MonoBehaviour
     private Quaternion slipStartRotation;
     private Vector3 slipDirection;
     private GameObject stationVisuals;
+    private Transform savedParent, savedGravityTarget;
+    private Vector3 savedPosition, savedVelocity, savedSpin;
+    private Quaternion savedRotation;
+    private bool savedKinematic, savedCarried, savedStationVisible;
+    private int savedCondition;
+
+    public void SaveCheckpoint()
+    {
+        savedParent = transform.parent;
+        savedPosition = transform.localPosition;
+        savedRotation = transform.localRotation;
+        savedCondition = Condition;
+        savedCarried = isCarried;
+        savedKinematic = rb.isKinematic;
+        savedVelocity = rb.linearVelocity;
+        savedSpin = rb.angularVelocity;
+        savedGravityTarget = GetComponent<PackageGravity>().planet;
+        savedStationVisible = stationVisuals != null && stationVisuals.activeSelf;
+    }
+
+    public void RestoreCheckpoint()
+    {
+        Condition = savedCondition;
+        isCarried = savedCarried;
+        slipRemaining = 0f;
+        rb.isKinematic = true;
+        transform.SetParent(savedParent, true);
+        transform.SetLocalPositionAndRotation(savedCarried ? Vector3.zero : savedPosition,
+            savedCarried ? Quaternion.identity : savedRotation);
+        packageCollider.enabled = !savedCarried;
+        GetComponent<PackageGravity>().planet = savedGravityTarget;
+        if (stationVisuals != null) stationVisuals.SetActive(savedStationVisible);
+        rb.isKinematic = savedKinematic;
+        if (!savedKinematic)
+        {
+            rb.linearVelocity = savedVelocity;
+            rb.angularVelocity = savedSpin;
+        }
+    }
     private const float SlipDuration = 0.42f;
 
     void Awake()
@@ -93,11 +132,21 @@ public class Package : MonoBehaviour
 
     public void DropFromImpact(PlanetBody planet, int damage, Vector3 velocity, Vector3 spin)
     {
+        Vector3 releasePoint = transform.position;
         Drop(planet);
         Condition = Mathf.Max(0, Condition - damage);
         GameAudio.PlayDamage();
-        rb.linearVelocity = Vector3.ClampMagnitude(velocity, 6f);
-        rb.angularVelocity = Vector3.ClampMagnitude(spin, 5f);
+        // Start clear of the surface so the landing callback cannot pin the
+        // cargo to the planet on the same step as the throw.
+        Vector3 radial = releasePoint - planet.Center;
+        Vector3 outward = radial.normalized;
+        Vector3 throwDirection = Vector3.ProjectOnPlane(velocity, outward).normalized;
+        float clearance = packageCollider.bounds.extents.magnitude + .25f;
+        rb.position = planet.Center + outward * Mathf.Max(radial.magnitude, planet.SurfaceRadius + clearance)
+            + throwDirection * clearance;
+        rb.linearVelocity = Vector3.ClampMagnitude(velocity, 28f);
+        rb.maxAngularVelocity = 16f;
+        rb.angularVelocity = Vector3.ClampMagnitude(spin, rb.maxAngularVelocity);
     }
 
     public void Drop(PlanetBody planet)
@@ -118,11 +167,25 @@ public class Package : MonoBehaviour
                 Physics.IgnoreCollision(packageCollider, collider);
     }
 
-    private void OnCollisionEnter(Collision collision)
+    private void OnCollisionStay(Collision collision)
     {
         if (isCarried || rb.isKinematic) return;
         var surface = collision.collider.GetComponentInParent<PlanetBody>();
         if (surface == null) return;
+        if (surface.surfaceCollider != null && collision.collider != surface.surfaceCollider) return;
+        Vector3 outward = (rb.position - surface.Center).normalized;
+        if (Vector3.Dot(rb.linearVelocity, outward) > .5f) return;
+        // Let the box bounce and roll before anchoring it to a moving planet.
+        float friction = Mathf.Exp(-2f * Time.fixedDeltaTime);
+        rb.linearVelocity *= friction;
+        rb.angularVelocity *= friction;
+        if (rb.linearVelocity.sqrMagnitude > .36f || rb.angularVelocity.sqrMagnitude > .36f) return;
+
+        // Resolve penetration before freezing the box at its resting pose.
+        if (Physics.ComputePenetration(packageCollider, rb.position, rb.rotation,
+            collision.collider, collision.collider.transform.position, collision.collider.transform.rotation,
+            out Vector3 direction, out float distance))
+            rb.position += direction * (distance + .01f);
         rb.isKinematic = true;
         transform.SetParent(surface.transform, true);
     }

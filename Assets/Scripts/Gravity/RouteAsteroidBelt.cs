@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 // A single broad, rotating asteroid belt that spans the route instead of
 // placing a separate ring around one planet.
@@ -18,6 +19,31 @@ public sealed class RouteAsteroidBelt : MonoBehaviour
     public float minOrbitSpeed = .35f;
     public float maxOrbitSpeed = 1.6f;
     public int randomSeed = 74321;
+
+    private struct VisualRock
+    {
+        public Transform transform;
+        public Vector3 offset, spinAxis;
+        public Quaternion rotation;
+        public float orbitSpeed, spinSpeed;
+    }
+
+    private readonly List<VisualRock> visualRocks = new List<VisualRock>();
+    private float visualTime;
+    private float nextVisualUpdate;
+
+    private void Update()
+    {
+        visualTime += Time.deltaTime;
+        if (visualTime < nextVisualUpdate) return;
+        nextVisualUpdate = visualTime + 1f / 30f;
+        foreach (VisualRock rock in visualRocks)
+        {
+            Quaternion orbit = Quaternion.AngleAxis(visualTime * rock.orbitSpeed, Vector3.up);
+            Quaternion spin = Quaternion.AngleAxis(visualTime * rock.spinSpeed, rock.spinAxis);
+            rock.transform.SetLocalPositionAndRotation(orbit * rock.offset, rock.rotation * spin);
+        }
+    }
 
     private void Start()
     {
@@ -41,15 +67,32 @@ public sealed class RouteAsteroidBelt : MonoBehaviour
             if (prefab == null) continue;
 
             float angle = (float)random.NextDouble() * Mathf.PI * 2f;
-            float radius = beltRadius + Mathf.Lerp(-beltWidth, beltWidth, (float)random.NextDouble());
+            float sizeRoll = (float)random.NextDouble();
+            bool small = sizeRoll < .42f;
+            float radialFraction = small
+                ? Mathf.Lerp(.7f, 1f, (float)random.NextDouble())
+                : (float)random.NextDouble() * (sizeRoll < .82f ? .7f : .25f);
+            float radius = beltRadius + radialFraction * beltWidth * (random.Next(2) == 0 ? -1f : 1f);
             Vector3 localOffset = new Vector3(
                 Mathf.Cos(angle) * radius,
                 Mathf.Lerp(-verticalWidth, verticalWidth, (float)random.NextDouble()),
                 Mathf.Sin(angle) * radius);
             Vector3 offset = beltOrientation * localOffset;
 
-            GameObject asteroid = Instantiate(prefab, transform.position + offset,
-                Random.rotation, container);
+            Quaternion rotation = Random.rotation;
+            GameObject asteroid;
+            if (small)
+            {
+                asteroid = new GameObject("Edge asteroid", typeof(MeshFilter), typeof(MeshRenderer));
+                asteroid.transform.SetParent(container, false);
+                asteroid.transform.SetPositionAndRotation(transform.position + offset, rotation);
+                asteroid.GetComponent<MeshFilter>().sharedMesh = prefab.GetComponent<MeshFilter>().sharedMesh;
+                MeshRenderer renderer = asteroid.GetComponent<MeshRenderer>();
+                renderer.sharedMaterials = prefab.GetComponent<MeshRenderer>().sharedMaterials;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            else
+                asteroid = Instantiate(prefab, transform.position + offset, rotation, container);
             asteroid.name = "RouteBeltAsteroid_" + (i + 1);
 
             Renderer[] renderers = asteroid.GetComponentsInChildren<Renderer>(true);
@@ -58,10 +101,11 @@ public sealed class RouteAsteroidBelt : MonoBehaviour
 
             // Use clear size bands so the belt has readable small, medium,
             // and occasional large rocks instead of one uniform population.
-            float sizeRoll = (float)random.NextDouble();
             float scale;
-            if (sizeRoll < .42f)
+            if (small)
+            {
                 scale = Mathf.Lerp(100f, 180f, (float)random.NextDouble());
+            }
             else if (sizeRoll < .82f)
                 scale = Mathf.Lerp(180f, 320f, (float)random.NextDouble());
             else if (sizeRoll < .94f)
@@ -70,14 +114,21 @@ public sealed class RouteAsteroidBelt : MonoBehaviour
                 scale = Mathf.Lerp(500f, 600f, (float)random.NextDouble());
             asteroid.transform.localScale = Vector3.Scale(prefab.transform.localScale, Vector3.one * scale);
 
-            // Give each rock its own slightly tilted orbital plane so the
-            // belt reads as a real volume instead of a flat sprite ring.
-            Quaternion tilt = Quaternion.Euler(
-                Mathf.Lerp(-18f, 18f, (float)random.NextDouble()),
-                Mathf.Lerp(0f, 360f, (float)random.NextDouble()),
-                Mathf.Lerp(-18f, 18f, (float)random.NextDouble()));
+            // Orbit at the sampled height so each rock stays in its radial band.
             Vector3 spinAxis = Random.insideUnitSphere;
             if (spinAxis.sqrMagnitude < .001f) spinAxis = Vector3.up;
+            float orbitSpeed = Mathf.Lerp(minOrbitSpeed, maxOrbitSpeed, (float)random.NextDouble()) *
+                (random.Next(2) == 0 ? -1.03f : 1.03f);
+            float spinSpeed = Mathf.Lerp(5.5f, 19.8f, (float)random.NextDouble());
+            if (small)
+            {
+                visualRocks.Add(new VisualRock {
+                    transform = asteroid.transform, offset = asteroid.transform.localPosition,
+                    rotation = asteroid.transform.localRotation, spinAxis = spinAxis.normalized,
+                    orbitSpeed = orbitSpeed, spinSpeed = spinSpeed
+                });
+                continue;
+            }
 
             AsteroidMovement movement = asteroid.GetComponent<AsteroidMovement>();
             if (movement != null)
@@ -85,10 +136,9 @@ public sealed class RouteAsteroidBelt : MonoBehaviour
                 movement.enableOrbit = true;
                 movement.enableSelfRotation = true;
                 movement.orbitCenter = orbitCenter;
-                movement.orbitAxis = (beltOrientation * tilt * Vector3.up).normalized;
-                movement.orbitSpeed = Mathf.Lerp(minOrbitSpeed, maxOrbitSpeed, (float)random.NextDouble()) *
-                    (random.Next(2) == 0 ? -1f : 1f);
-                movement.rotationSpeed = Mathf.Lerp(5f, 18f, (float)random.NextDouble());
+                movement.orbitAxis = Vector3.up;
+                movement.orbitSpeed = orbitSpeed;
+                movement.rotationSpeed = spinSpeed;
                 movement.rotationAxis = spinAxis.normalized;
             }
         }

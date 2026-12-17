@@ -29,7 +29,7 @@ public class PlanetMinimap : MonoBehaviour
 
     private void Start()
     {
-        routeBelts = FindObjectsByType<RouteAsteroidBelt>();
+        RefreshRouteBelts();
         RebuildPlanetMap(FindObjectsByType<PlanetBody>());
         nextPlanetRefresh = Time.time + 1f;
     }
@@ -40,13 +40,20 @@ public class PlanetMinimap : MonoBehaviour
         if (Input.GetKeyDown(mapToggleKey)) showMap = !showMap;
         if (Time.time >= nextPlanetRefresh)
         {
-            routeBelts = FindObjectsByType<RouteAsteroidBelt>();
+            RefreshRouteBelts();
             PlanetBody[] current = FindObjectsByType<PlanetBody>();
             // PlanetAutoManager can reposition the delivery endpoint after
             // this component's Start, so refresh positions as well as count.
             RebuildPlanetMap(current);
             nextPlanetRefresh = Time.time + 1f;
         }
+    }
+
+    private void RefreshRouteBelts()
+    {
+        routeBelts = FindObjectsByType<RouteAsteroidBelt>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None);
     }
 
     private void RebuildPlanetMap(PlanetBody[] current)
@@ -98,7 +105,15 @@ public class PlanetMinimap : MonoBehaviour
 
         if (routeBelts != null)
             for (int i = 0; i < routeBelts.Length; i++)
-                DrawOrbit(project(routeBelts[i].transform.position), routeBelts[i].beltRadius * scale, Belt);
+            {
+                RouteAsteroidBelt belt = routeBelts[i];
+                if (belt == null) continue;
+                Vector2 center = project(belt.transform.position);
+                float outerRadius = belt.beltRadius * scale;
+                float innerRadius = Mathf.Max(2f, belt.beltRadius - belt.beltWidth) * scale;
+                DrawOrbit(center, outerRadius, new Color(Belt.r, Belt.g, Belt.b, .8f), 2.5f);
+                DrawOrbit(center, innerRadius, new Color(Belt.r, Belt.g, Belt.b, .42f), 1f);
+            }
 
         EnsureDotTexture();
         for (int i = 0; i < planets.Length; i++)
@@ -173,14 +188,14 @@ public class PlanetMinimap : MonoBehaviour
         GUI.DrawTexture(new Rect(center.x - size * .5f, center.y - size * .5f, size, size), dotTexture);
     }
 
-    private static void DrawOrbit(Vector2 center, float radius, Color color)
+    private static void DrawOrbit(Vector2 center, float radius, Color color, float width = 1f)
     {
         const int segments = 28;
         for (int i = 0; i < segments; i++)
         {
             float a0 = i * Mathf.PI * 2f / segments;
             float a1 = (i + .75f) * Mathf.PI * 2f / segments;
-            DrawLine(center + new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * radius, center + new Vector2(Mathf.Cos(a1), Mathf.Sin(a1)) * radius, color, 1f);
+            DrawLine(center + new Vector2(Mathf.Cos(a0), Mathf.Sin(a0)) * radius, center + new Vector2(Mathf.Cos(a1), Mathf.Sin(a1)) * radius, color, width);
         }
     }
 

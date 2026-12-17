@@ -69,6 +69,20 @@ public class PlanetGravity : MonoBehaviour
         }
     }
 
+    public bool HasGravityFieldAhead(Vector3 position, Vector3 velocity)
+    {
+        Vector3 direction = velocity.normalized;
+        foreach (PlanetBody body in detectedPlanets)
+        {
+            if (body == null || !body.isActiveAndEnabled) continue;
+            Vector3 offset = body.Center - position;
+            float ahead = Vector3.Dot(offset, direction);
+            if (ahead > 0f && (offset - direction * ahead).sqrMagnitude <= body.GravityRadius * body.GravityRadius)
+                return true;
+        }
+        return false;
+    }
+
     public void RefreshPlanets()
     {
         detectedPlanets.Clear();

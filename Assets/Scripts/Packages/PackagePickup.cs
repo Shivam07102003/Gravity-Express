@@ -12,12 +12,12 @@ public class PackagePickup : MonoBehaviour
     // Normal powered landings should not damage the package. Damage begins
     // only once the impact is clearly outside a controlled landing.
     [SerializeField, Min(0f)] private float roughSpeed = 12f;
-    [SerializeField, Min(0f)] private float dangerousSpeed = 36f;
-    [SerializeField, Min(0f)] private float mediumHardSpeed = 44f;
-    [SerializeField, Min(0f)] private float hardSpeed = 52f;
-    [SerializeField, Min(0f)] private float hardVeryHardSpeed = 60f;
-    [SerializeField, Min(0f)] private float veryHardSpeed = 66f;
-    [SerializeField, Min(0f)] private float superFastSpeed = 72f;
+    [SerializeField, Min(0f)] private float dangerousSpeed = 25f;
+    [SerializeField, Min(0f)] private float mediumHardSpeed = 32f;
+    [SerializeField, Min(0f)] private float hardSpeed = 35f;
+    [SerializeField, Min(0f)] private float hardVeryHardSpeed = 38f;
+    [SerializeField, Min(0f)] private float veryHardSpeed = 40f;
+    [SerializeField, Min(0f)] private float superFastSpeed = 48f;
 
     private Package carriedPackage;
     private Package markedPackage;
@@ -32,6 +32,29 @@ public class PackagePickup : MonoBehaviour
     private readonly HashSet<Collider> planetContacts = new();
 
     public bool HasPackage => carriedPackage != null;
+
+    private Package[] checkpointPackages;
+    private Package checkpointCargo;
+
+    public void SaveCheckpoint()
+    {
+        checkpointCargo = carriedPackage;
+        checkpointPackages = FindObjectsByType<Package>();
+        foreach (Package package in checkpointPackages) package.SaveCheckpoint();
+    }
+
+    public void RestoreCheckpoint()
+    {
+        if (checkpointPackages == null) return;
+        foreach (Package package in checkpointPackages)
+            if (package != null) package.RestoreCheckpoint();
+        carriedPackage = checkpointCargo;
+        markedPackage = null;
+        noticeUntil = markerUntil = 0f;
+        insideAtmosphere = false;
+        atmospherePlanet = null;
+        planetContacts.Clear();
+    }
 
     private void Awake()
     {
@@ -88,11 +111,12 @@ public class PackagePickup : MonoBehaviour
                 speed = Mathf.Max(speed, Mathf.Abs(Vector3.Dot(collision.relativeVelocity, normal)));
         }
 
+        if (powerBoots != null && powerBoots.LaunchedAboveMarkerLimit)
+            speed = Mathf.Max(speed, dangerousSpeed);
+
         if (speed < roughSpeed)
             return;
 
-        // Damage uses only the velocity remaining at the landing contact.
-        // Launch power and the distance travelled do not affect damage.
         float impactSpeed = speed;
 
         Vector3 forward = Vector3.ProjectOnPlane(transform.forward, outward).normalized;
@@ -113,7 +137,7 @@ public class PackagePickup : MonoBehaviour
         if (impactSpeed < mediumHardSpeed)
         {
             int damage = Random.Range(1, 6);
-            DropPackage(planet, damage, forward, outward, 1f);
+            DropPackage(planet, damage, forward, outward, 7f, "Firm");
             return;
         }
 
@@ -121,7 +145,7 @@ public class PackagePickup : MonoBehaviour
         if (impactSpeed < hardSpeed)
         {
             int damage = Random.Range(6, 11);
-            DropPackage(planet, damage, forward, outward, 1f);
+            DropPackage(planet, damage, forward, outward, 10f, "Rough");
             return;
         }
 
@@ -129,7 +153,7 @@ public class PackagePickup : MonoBehaviour
         if (impactSpeed < hardVeryHardSpeed)
         {
             int damage = Random.Range(11, 16);
-            DropPackage(planet, damage, forward, outward, 1.7f);
+            DropPackage(planet, damage, forward, outward, 14f, "Hard");
             return;
         }
 
@@ -137,7 +161,7 @@ public class PackagePickup : MonoBehaviour
         if (impactSpeed < veryHardSpeed)
         {
             int damage = Random.Range(16, 21);
-            DropPackage(planet, damage, forward, outward, 1.7f);
+            DropPackage(planet, damage, forward, outward, 18f, "Severe");
             return;
         }
 
@@ -145,13 +169,13 @@ public class PackagePickup : MonoBehaviour
         if (impactSpeed < superFastSpeed)
         {
             int damage = Random.Range(21, 31);
-            DropPackage(planet, damage, forward, outward, 2.5f);
+            DropPackage(planet, damage, forward, outward, 23f, "Very hard");
             return;
         }
 
         // Super-fast landing: 30-45% damage.
         int catastrophicDamage = Random.Range(30, 46);
-        DropPackage(planet, catastrophicDamage, forward, outward, 2.5f);
+        DropPackage(planet, catastrophicDamage, forward, outward, 28f, "Extreme");
     }
 
     private void DropPackage(
@@ -159,14 +183,16 @@ public class PackagePickup : MonoBehaviour
         int damage,
         Vector3 forward,
         Vector3 outward,
-        float throwMultiplier)
+        float throwSpeed,
+        string severity)
     {
-        Vector3 velocity = forward * ((2f + 0.3f * damage) * throwMultiplier)
-            + outward * ((2f + 0.22f * damage) * throwMultiplier);
-        Vector3 spin = transform.right * (0.45f * damage * throwMultiplier);
+        if (forward.sqrMagnitude < .001f)
+            forward = Vector3.Cross(transform.right, outward).normalized;
+        Vector3 velocity = (forward + outward * .7f).normalized * throwSpeed;
+        Vector3 spin = (transform.right + outward * .45f).normalized * (.55f * throwSpeed);
         int before = carriedPackage.Condition;
         carriedPackage.DropFromImpact(planet, damage, velocity, spin);
-        impactNotice = $"Hard landing   −{before - carriedPackage.Condition}%   |   Condition {carriedPackage.Condition}%";
+        impactNotice = $"{severity} landing   −{before - carriedPackage.Condition}%   |   Condition {carriedPackage.Condition}%";
         noticeUntil = Time.time + 4f;
         markedPackage = carriedPackage;
         markerUntil = Time.time + 9f;
@@ -296,34 +322,50 @@ public class PackagePickup : MonoBehaviour
         }
 
         if (Time.time < noticeUntil)
-            GUI.Box(new Rect(Screen.width / 2f - 170, Screen.height - 138, 340, 30), impactNotice);
+        {
+            GUIStyle impactStyle = new GUIStyle(GUI.skin.box)
+            {
+                fontSize = 17,
+                alignment = TextAnchor.MiddleCenter,
+                fontStyle = FontStyle.Bold,
+                padding = new RectOffset(12, 12, 5, 5)
+            };
+            impactStyle.normal.textColor = new Color(1f, .76f, .38f, 1f);
+            GUI.color = new Color(.18f, .045f, .015f, .94f);
+            Rect impactRect = new Rect(Screen.width / 2f - 230, Screen.height - 144, 460, 38);
+            GUI.Box(impactRect, "", impactStyle);
+            GUI.color = Color.white;
+            GUI.Label(impactRect, "IMPACT REPORT  //  " + impactNotice, impactStyle);
+        }
 
         if (carriedPackage != null)
         {
-            message = $"Package condition: {carriedPackage.Condition}%";
+            message = $"CARGO INTEGRITY  //  {carriedPackage.Condition}%";
         }
         else if (FindNearestPackage() != null)
         {
-            message = "Press E to Pick Up";
+            message = "E  //  ACQUIRE CARGO";
         }
 
         if (string.IsNullOrEmpty(message))
             return;
 
         GUIStyle style = new GUIStyle(GUI.skin.box);
-        style.fontSize = 22;
+        style.fontSize = 18;
+        style.fontStyle = FontStyle.Bold;
+        style.padding = new RectOffset(14, 14, 7, 7);
         style.alignment = TextAnchor.MiddleCenter;
-        style.normal.textColor = Color.white;
+        style.normal.textColor = new Color(.72f, .95f, 1f, 1f);
 
-        GUI.Box(
-            new Rect(
-                Screen.width / 2f - 180,
-                Screen.height - 100,
-                360,
-                50
-            ),
-            message,
-            style
+        GUI.color = new Color(.01f, .06f, .13f, .92f);
+        Rect cargoRect = new Rect(
+            Screen.width / 2f - 180,
+            Screen.height - 100,
+            360,
+            50
         );
+        GUI.Box(cargoRect, "", style);
+        GUI.color = Color.white;
+        GUI.Label(cargoRect, message, style);
     }
 }

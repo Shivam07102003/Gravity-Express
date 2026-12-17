@@ -252,6 +252,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PauseMenuManager
   pauseMenuPanel: {fileID: 1028679081}
+  emptyStar: {fileID: 2800000, guid: ca9a946c50e24942913001ceaaac0001, type: 3}
+  halfStar: {fileID: 2800000, guid: ca9a946c50e24942913001ceaaac0002, type: 3}
+  fullStar: {fileID: 2800000, guid: ca9a946c50e24942913001ceaaac0003, type: 3}
   mainMenuSceneName: MainMenu
   pauseKey: 27
 --- !u!4 &196742371
@@ -973,12 +976,12 @@ MonoBehaviour:
   holdPoint: {fileID: 1046317385}
   pickupRange: 2
   roughSpeed: 12
-  dangerousSpeed: 36
-  mediumHardSpeed: 44
-  hardSpeed: 52
-  hardVeryHardSpeed: 60
-  veryHardSpeed: 66
-  superFastSpeed: 72
+  dangerousSpeed: 25
+  mediumHardSpeed: 32
+  hardSpeed: 35
+  hardVeryHardSpeed: 38
+  veryHardSpeed: 40
+  superFastSpeed: 48
 --- !u!114 &587117539
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1011,7 +1014,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   recoverKey: 114
-  allowRecoveryAnytime: 1
 --- !u!114 &587117540
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1542,7 +1544,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "MAIN MENU\t"
+  m_text: MAIN MENU
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

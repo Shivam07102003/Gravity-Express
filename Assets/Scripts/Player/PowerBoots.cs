@@ -43,14 +43,27 @@ public class PowerBoots : MonoBehaviour
     public KeyCode recoverKey = KeyCode.R;
 
     [Header("Checkpoint")]
-    public bool allowRecoveryAnytime = true;
     private const float DeepSpaceTimeout = 40f;
     private const float SpaceCruiseSpeed = 65f;
-    private const float SpaceAcceleration = 12f;
+    private const float CoastDrag = .055f;
+    private const float ReverseBrakeFraction = .2f;
+    private const float DescentDrag = 3f;
     private float timeOutsideGravity;
+    private const float MissedJumpTimeout = 10f;
+    private float timeOffCourse;
+    private float RecoveryRemaining => Mathf.Min(DeepSpaceTimeout - timeOutsideGravity,
+        timeOffCourse > 0f ? MissedJumpTimeout - timeOffCourse : float.PositiveInfinity);
 
     public bool IsFlying { get; private set; }
     public bool IsCharging => charging;
+    private float firstMarkerPower;
+    public bool LaunchedAboveMarkerLimit { get; private set; }
+
+    public void RecordLandingMarker()
+    {
+        if (charging && firstMarkerPower == 0f)
+            firstMarkerPower = selectedPower;
+    }
 
     // Small grace window lets landing-related collision scripts observe the
     // flight landing even if Power Boots ends the flight first.
@@ -119,15 +132,10 @@ public class PowerBoots : MonoBehaviour
               (Input.GetKey(KeyCode.LeftControl) ? 1f : 0f)
             : 0f;
 
-        // Recovery works even if IsFlying became false.
-        if (Input.GetKeyDown(recoverKey))
+        if (Input.GetKeyDown(recoverKey) && hasCheckpoint && !IsFlying && playerMovement.IsGrounded)
         {
-            if (hasCheckpoint &&
-                (allowRecoveryAnytime || IsFlying))
-            {
-                Recover();
-                return;
-            }
+            Recover();
+            return;
         }
 
         // Scroll to adjust jump power.
@@ -159,6 +167,7 @@ public class PowerBoots : MonoBehaviour
             Grounded())
         {
             charging = true;
+            firstMarkerPower = 0f;
             GameAudio.PlayCharge();
             chargeTime = 0f;
         }
@@ -286,6 +295,7 @@ public class PowerBoots : MonoBehaviour
         SaveLaunchCheckpoint();
 
         Vector3 impulse = GetLaunchImpulse();
+        LaunchedAboveMarkerLimit = firstMarkerPower > 0f && selectedPower > 2f * firstMarkerPower;
 
         IsFlying = true;
         boostUsed = false;
@@ -321,6 +331,13 @@ public class PowerBoots : MonoBehaviour
 
         // Identify the planet underneath the astronaut.
         savedLaunchPlanet = FindGroundPlanet();
+        if (savedLaunchPlanet != null)
+        {
+            Transform planet = savedLaunchPlanet.transform;
+            savedLaunchPosition = planet.InverseTransformPoint(rb.position);
+            savedLaunchRotation = Quaternion.Inverse(planet.rotation) * rb.rotation;
+        }
+        GetComponent<PackagePickup>()?.SaveCheckpoint();
 
         hasCheckpoint = true;
 
@@ -375,27 +392,38 @@ public class PowerBoots : MonoBehaviour
         if (planetGravity.IsInGravityField || playerMovement.IsGrounded)
         {
             timeOutsideGravity = 0f;
+            timeOffCourse = 0f;
         }
         else
         {
-            int previousSecond = Mathf.CeilToInt(DeepSpaceTimeout - timeOutsideGravity);
+            int previousSecond = Mathf.CeilToInt(RecoveryRemaining);
             timeOutsideGravity += Time.fixedDeltaTime;
-            int remainingSeconds = Mathf.CeilToInt(DeepSpaceTimeout - timeOutsideGravity);
+            timeOffCourse = planetGravity.HasGravityFieldAhead(rb.position, rb.linearVelocity)
+                ? 0f : timeOffCourse + Time.fixedDeltaTime;
+            int remainingSeconds = Mathf.CeilToInt(RecoveryRemaining);
             if (remainingSeconds < previousSecond && remainingSeconds > 0 && remainingSeconds <= 5)
                 GameAudio.PlayWarning();
-            if (IsFlying)
-                rb.linearVelocity = SpaceCruiseVelocity(rb.linearVelocity, Time.fixedDeltaTime);
-            if (timeOutsideGravity >= DeepSpaceTimeout)
+            if (RecoveryRemaining <= 0f)
             {
                 Recover();
                 return;
             }
         }
 
+        float dragSpeedLoss = 0f;
+        if (IsFlying || !playerMovement.IsGrounded)
+        {
+            Vector3 velocity = rb.linearVelocity;
+            Vector3 afterDrag = ApplyFlightDrag(velocity, rb.position,
+                planetGravity.CurrentPlanet, Time.fixedDeltaTime);
+            dragSpeedLoss = Mathf.Max(0f, velocity.magnitude - afterDrag.magnitude);
+            rb.linearVelocity = afterDrag;
+        }
+
         if (!IsFlying)
         {
             if (!playerMovement.IsGrounded)
-                ApplyAirSteering();
+                ApplyAirSteering(dragSpeedLoss);
             return;
         }
 
@@ -410,17 +438,26 @@ public class PowerBoots : MonoBehaviour
             return;
         }
 
-        ApplyAirSteering();
+        ApplyAirSteering(dragSpeedLoss);
     }
 
-    public static Vector3 SpaceCruiseVelocity(Vector3 velocity, float step)
+    public static Vector3 ApplyFlightDrag(Vector3 velocity, Vector3 position, PlanetBody planet, float step)
     {
-        float speed = velocity.magnitude;
-        if (speed < .1f || speed >= SpaceCruiseSpeed) return velocity;
-        return velocity.normalized * Mathf.MoveTowards(speed, SpaceCruiseSpeed, SpaceAcceleration * step);
+        velocity *= Mathf.Exp(-CoastDrag * step);
+        if (planet == null) return velocity;
+
+        Vector3 toCenter = planet.Center - position;
+        Vector3 inward = toCenter.normalized;
+        float descentSpeed = Vector3.Dot(velocity, inward);
+        if (descentSpeed <= 0f) return velocity;
+
+        // Increase braking through the atmosphere while preserving lateral steering.
+        float depth = Mathf.InverseLerp(planet.GravityRadius, planet.SurfaceRadius, toCenter.magnitude);
+        float braking = 1f - Mathf.Exp(-DescentDrag * depth * step);
+        return velocity - inward * (descentSpeed * braking);
     }
 
-    private void ApplyAirSteering()
+    private void ApplyAirSteering(float dragSpeedLoss)
     {
         if (cameraTransform == null)
             return;
@@ -445,10 +482,14 @@ public class PowerBoots : MonoBehaviour
             Mathf.Max(0f, SpaceCruiseSpeed - Vector3.Dot(rb.linearVelocity, desiredDirection))
         );
 
-        rb.AddForce(
-            desiredDirection * velocityChange,
-            ForceMode.VelocityChange
-        );
+        Vector3 steering = desiredDirection * velocityChange;
+        Vector3 heading = rb.linearVelocity.normalized;
+        float opposing = -Vector3.Dot(steering, heading);
+        float brakeLimit = dragSpeedLoss * ReverseBrakeFraction;
+        if (opposing > brakeLimit)
+            steering += heading * (opposing - brakeLimit);
+
+        rb.AddForce(steering, ForceMode.VelocityChange);
 
     }
 
@@ -491,14 +532,23 @@ public class PowerBoots : MonoBehaviour
 
     private void Recover()
     {
+        LaunchedAboveMarkerLimit = false;
         GameAudio.PlayRecovery();
         // Stop the existing flight.
         EndFlight();
         timeOutsideGravity = 0f;
+        timeOffCourse = 0f;
 
         // Restore last launch position.
         rb.position = hasCheckpoint ? savedLaunchPosition : spawnPosition;
         rb.rotation = hasCheckpoint ? savedLaunchRotation : spawnRotation;
+        if (hasCheckpoint && savedLaunchPlanet != null)
+        {
+            Transform planet = savedLaunchPlanet.transform;
+            rb.position = planet.TransformPoint(savedLaunchPosition);
+            rb.rotation = planet.rotation * savedLaunchRotation;
+        }
+        if (hasCheckpoint) GetComponent<PackagePickup>()?.RestoreCheckpoint();
 
         // Remove all existing momentum.
         rb.linearVelocity = Vector3.zero;
@@ -517,7 +567,7 @@ public class PowerBoots : MonoBehaviour
     private void OnGUI()
     {
         if (Time.timeScale == 0f) return;
-        float remaining = DeepSpaceTimeout - timeOutsideGravity;
+        float remaining = RecoveryRemaining;
         if (remaining <= 5f)
         {
             GUI.Box(new Rect(Screen.width / 2f - 125f, 16f, 250f, 28f),
@@ -536,19 +586,36 @@ public class PowerBoots : MonoBehaviour
             return;
         }
 
-        GUI.Label(
-            new Rect(15, PlanetMinimap.Bottom + 4, 340, 25),
-            "BOOT POWER: " +
-            selectedPower.ToString("F0") +
-            " | Scroll to adjust"
-        );
+        GUIStyle powerStyle = new GUIStyle(GUI.skin.box)
+        {
+            fontSize = 18,
+            alignment = TextAnchor.MiddleLeft,
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(14, 14, 6, 6)
+        };
+        powerStyle.normal.textColor = new Color(.66f, .95f, 1f, 1f);
+        GUI.color = new Color(.01f, .06f, .13f, .9f);
+        GUI.Box(new Rect(15, PlanetMinimap.Bottom + 4, 360, 34), "", powerStyle);
+        GUI.color = Color.white;
+        GUI.Label(new Rect(29, PlanetMinimap.Bottom + 8, 332, 25),
+            "BOOT POWER  //  " + selectedPower.ToString("F0") + "%", powerStyle);
+
+        GUIStyle hintStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 13,
+            alignment = TextAnchor.MiddleLeft,
+            fontStyle = FontStyle.Normal
+        };
+        hintStyle.normal.textColor = new Color(.72f, .8f, .9f, 1f);
+        GUI.Label(new Rect(29, PlanetMinimap.Bottom + 39, 330, 20),
+            "SCROLL  //  ADJUST THRUST", hintStyle);
 
         if (!charging)
             return;
 
         GUI.Label(
             new Rect(15, PlanetMinimap.Bottom + 32, 330, 25),
-            "CHARGE: " +
+            "THRUST CHARGE  //  " +
             Mathf.RoundToInt(Charge01 * 100f) + "%"
         );
 

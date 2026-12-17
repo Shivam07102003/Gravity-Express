@@ -148,12 +148,11 @@ public class LaunchTrajectoryPreview : MonoBehaviour
         for (int step = 1; step <= predictionSteps; step++)
         {
             Vector3 acceleration =
-                CalculateGravity(position);
+                CalculateGravity(position, out PlanetBody planet);
 
             // Semi-implicit Euler integration.
+            velocity = PowerBoots.ApplyFlightDrag(velocity, position, planet, timeStep);
             velocity += acceleration * timeStep;
-            if (acceleration == Vector3.zero)
-                velocity = PowerBoots.SpaceCruiseVelocity(velocity, timeStep);
 
             Vector3 nextPosition =
                 position + velocity * timeStep;
@@ -186,6 +185,7 @@ public class LaunchTrajectoryPreview : MonoBehaviour
 
         if (foundLanding)
         {
+            boots.RecordLandingMarker();
             // Put the marker just above the surface so the white sphere is
             // not buried inside the planet collider.
             landingMarker.transform.position =
@@ -193,9 +193,9 @@ public class LaunchTrajectoryPreview : MonoBehaviour
         }
     }
 
-    private Vector3 CalculateGravity(Vector3 position)
+    private Vector3 CalculateGravity(Vector3 position, out PlanetBody strongestPlanet)
     {
-        PlanetBody strongestPlanet = null;
+        strongestPlanet = null;
         float strongestGravity = 0f;
 
         foreach (PlanetBody planet in planets)
