@@ -42,6 +42,7 @@ These responsibilities are general starting goals. All group members may collabo
 - **WASD or Arrow Keys:** Move
 - **Mouse:** Rotate the camera
 - **Space:** Jump
+- **F8:** Open the score preview
 - **E:** Pick up a nearby package
 - **Q:** Drop the carried package
 

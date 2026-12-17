@@ -46,6 +46,10 @@ public class PlanetAutoManager : MonoBehaviour
     // innermost asteroid edge.
     [Min(0f)] public float routePlanetClearance = 80f;
 
+    [Header("Galaxy Starfield")]
+    public bool spawnGalaxyStars = true;
+    [Min(100)] public int galaxyStarCount = 1800;
+
     [Header("Base Map Layout")]
     [Tooltip("Applies the approved four-band base-map arrangement at runtime.")]
     public bool applyBaseMapLayout = true;
@@ -111,8 +115,21 @@ public class PlanetAutoManager : MonoBehaviour
         if (spawnRouteAsteroidBelt)
             CreateRouteAsteroidBelt();
 
+        if (spawnGalaxyStars)
+            CreateGalaxyStarfield();
+
         nextRefreshTime =
             Time.time + Mathf.Max(0.25f, refreshInterval);
+    }
+
+    private void CreateGalaxyStarfield()
+    {
+        if (FindAnyObjectByType<GalaxyStarfield>() != null)
+            return;
+
+        GameObject stars = new GameObject("Galaxy Starfield");
+        GalaxyStarfield starfield = stars.AddComponent<GalaxyStarfield>();
+        starfield.starCount = galaxyStarCount;
     }
 
     private void CreateRouteAsteroidBelt()

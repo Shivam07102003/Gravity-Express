@@ -9,13 +9,18 @@ internal static class PlanetLandmarks
         var surface = planet.GetComponent<MeshRenderer>();
         if (!surface || !surface.sharedMaterial) return;
 
-        void Shape(PrimitiveType type, Vector3 position, Vector3 scale, Color color, Quaternion rotation)
+        void Shape(PrimitiveType type, Vector3 position, Vector3 scale, Color color, Quaternion rotation,
+            bool collidable = false)
         {
             var shape = GameObject.CreatePrimitive(type);
             shape.name = "Surface landmark";
+            shape.layer = root.gameObject.layer;
             var collider = shape.GetComponent<Collider>();
-            collider.enabled = false;
-            Object.Destroy(collider);
+            if (!collidable)
+            {
+                collider.enabled = false;
+                Object.Destroy(collider);
+            }
             shape.transform.SetParent(root, false);
             shape.transform.localPosition = position;
             shape.transform.localScale = scale;
@@ -87,7 +92,7 @@ internal static class PlanetLandmarks
                 // and prevent the planet surface from showing through it.
                 Shape(PrimitiveType.Sphere, normal * .515f,
                     new Vector3(width * 1.25f, .035f + height * .095f, width * .82f), tint,
-                    Quaternion.FromToRotation(Vector3.up,normal));
+                    Quaternion.FromToRotation(Vector3.up,normal), true);
             }
         }
 

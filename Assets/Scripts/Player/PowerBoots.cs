@@ -36,6 +36,14 @@ public class PowerBoots : MonoBehaviour
     private const float BoostSpeed = 18f;
     private bool boostUsed;
 
+    [Header("Boost Recharge")]
+    [Tooltip("Completed high-power flights needed to recharge the boost.")]
+    [Range(2, 3)] public int longJumpsPerBoost = 3;
+    [Tooltip("Minimum launch impulse that counts as a proper long jump.")]
+    public float longJumpPowerThreshold = 55f;
+    private int longJumpsSinceBoost;
+    private bool currentJumpCanRecharge;
+
     [Header("Landing and Recovery")]
     public float minimumFlightTime = 0.35f;
     public float groundCheckDistance = 1.7f;
@@ -296,9 +304,9 @@ public class PowerBoots : MonoBehaviour
 
         Vector3 impulse = GetLaunchImpulse();
         LaunchedAboveMarkerLimit = firstMarkerPower > 0f && selectedPower > 2f * firstMarkerPower;
+        currentJumpCanRecharge = impulse.magnitude >= longJumpPowerThreshold;
 
         IsFlying = true;
-        boostUsed = false;
         hasLeftGround = false;
 
         launchTime = Time.time;
@@ -319,6 +327,7 @@ public class PowerBoots : MonoBehaviour
     {
         if (!IsFlying || boostUsed || Time.timeScale == 0f) return;
         boostUsed = true;
+        longJumpsSinceBoost = 0;
         Vector3 aim = cameraTransform != null ? cameraTransform.forward : transform.forward;
         rb.AddForce(aim * BoostSpeed, ForceMode.VelocityChange);
         GameAudio.PlayBoost();
@@ -515,6 +524,7 @@ public class PowerBoots : MonoBehaviour
         if (planet == null)
             return;
 
+        RegisterLongJumpLanding();
         EndFlight();
         GameAudio.PlayLanding();
 
@@ -528,6 +538,21 @@ public class PowerBoots : MonoBehaviour
         charging = false;
         chargeTime = 0f;
         hasLeftGround = false;
+    }
+
+    private void RegisterLongJumpLanding()
+    {
+        if (!boostUsed || !currentJumpCanRecharge)
+            return;
+
+        longJumpsSinceBoost++;
+        currentJumpCanRecharge = false;
+        if (longJumpsSinceBoost >= Mathf.Clamp(longJumpsPerBoost, 2, 3))
+        {
+            boostUsed = false;
+            longJumpsSinceBoost = 0;
+            Debug.Log("Power Boots boost recharged after long jumps.");
+        }
     }
 
     private void Recover()
@@ -578,7 +603,7 @@ public class PowerBoots : MonoBehaviour
         {
             var button = new Rect(15, PlanetMinimap.Bottom + 4, 160, 30);
             if (boostUsed)
-                GUI.Box(button, "Booster used");
+                GUI.Box(button, $"Boost recharging {longJumpsSinceBoost}/{Mathf.Clamp(longJumpsPerBoost, 2, 3)}");
             else if (GUI.Button(button, "Boost [F]"))
                 Boost();
             GUI.Label(new Rect(15, PlanetMinimap.Bottom + 36, 245, 24),
