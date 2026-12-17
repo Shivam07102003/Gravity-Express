@@ -16,8 +16,13 @@ public class PowerBoots : MonoBehaviour
     [Header("Adjustable Power")]
     public float selectedPower = 30f;
     public float lowestSelectablePower = 5f;
-    public float highestSelectablePower = 60f;
+    public float highestSelectablePower = 100f;
     public float scrollPowerStep = 2f;
+
+    public float SelectedPower01 => Mathf.InverseLerp(
+        lowestSelectablePower,
+        highestSelectablePower,
+        selectedPower);
 
     [Header("Launch Direction")]
     public float upwardWeight = 0.85f;
@@ -42,6 +47,11 @@ public class PowerBoots : MonoBehaviour
     public bool IsFlying { get; private set; }
     public bool IsCharging => charging;
 
+    // Small grace window lets landing-related collision scripts observe the
+    // flight landing even if Power Boots ends the flight first.
+    public bool IsLandingWindow =>
+        IsFlying || Time.time - lastFlightEndTime < 0.2f;
+
     public float Charge01 =>
         Mathf.Clamp01(
             chargeTime /
@@ -56,6 +66,7 @@ public class PowerBoots : MonoBehaviour
     private float chargeTime;
     private float launchTime;
     private float steeringUsed;
+    private float lastFlightEndTime = -999f;
 
     private Vector2 movementInput;
 
@@ -413,6 +424,7 @@ public class PowerBoots : MonoBehaviour
     private void EndFlight()
     {
         IsFlying = false;
+        lastFlightEndTime = Time.time;
         charging = false;
         chargeTime = 0f;
         steeringUsed = 0f;

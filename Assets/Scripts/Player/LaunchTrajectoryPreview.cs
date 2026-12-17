@@ -10,8 +10,8 @@ public class LaunchTrajectoryPreview : MonoBehaviour
     public PlanetBody[] planets;
 
     [Header("Prediction")]
-    [Range(20, 400)]
-    public int predictionSteps = 220;
+    [Range(20, 600)]
+    public int predictionSteps = 420;
 
     [Range(0.01f, 0.1f)]
     public float timeStep = 0.04f;
@@ -26,6 +26,7 @@ public class LaunchTrajectoryPreview : MonoBehaviour
     private LineRenderer line;
     private GameObject landingMarker;
     private Material previewMaterial;
+    private Material markerMaterial;
 
     private void Awake()
     {
@@ -49,6 +50,9 @@ public class LaunchTrajectoryPreview : MonoBehaviour
             previewMaterial = new Material(shader);
             previewMaterial.color = Color.white;
             line.material = previewMaterial;
+
+            markerMaterial = new Material(shader);
+            markerMaterial.color = Color.white;
         }
 
         line.useWorldSpace = true;
@@ -84,8 +88,10 @@ public class LaunchTrajectoryPreview : MonoBehaviour
         Renderer markerRenderer =
             landingMarker.GetComponent<Renderer>();
 
-        if (previewMaterial != null)
-            markerRenderer.material = previewMaterial;
+        if (markerMaterial != null)
+            markerRenderer.material = markerMaterial;
+
+        markerRenderer.material.color = Color.white;
 
         markerRenderer.shadowCastingMode =
             UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -111,11 +117,17 @@ public class LaunchTrajectoryPreview : MonoBehaviour
 
     private void PredictTrajectory()
     {
+        Color lowPowerColor = new Color(.45f, .9f, .96f, 1f);
+        Color highPowerColor = new Color(1f, .58f, .52f, 1f);
+        Color powerColor = Color.Lerp(lowPowerColor, highPowerColor, boots.SelectedPower01);
+
         line.enabled = true;
         line.startWidth = lineWidth;
         line.endWidth = lineWidth;
-        line.startColor = trajectoryColor;
-        line.endColor = trajectoryColor;
+        line.startColor = powerColor;
+        line.endColor = powerColor;
+        if (previewMaterial != null)
+            previewMaterial.color = powerColor;
 
         Vector3 position = playerRigidbody.position;
 
@@ -129,6 +141,7 @@ public class LaunchTrajectoryPreview : MonoBehaviour
 
         bool foundLanding = false;
         Vector3 landingPosition = Vector3.zero;
+        Vector3 landingNormal = Vector3.up;
 
         int usedPoints = 1;
 
@@ -154,6 +167,7 @@ public class LaunchTrajectoryPreview : MonoBehaviour
                 usedPoints++;
 
                 landingPosition = hit.point;
+                landingNormal = hit.normal;
                 foundLanding = true;
                 break;
             }
@@ -170,8 +184,10 @@ public class LaunchTrajectoryPreview : MonoBehaviour
 
         if (foundLanding)
         {
+            // Put the marker just above the surface so the white sphere is
+            // not buried inside the planet collider.
             landingMarker.transform.position =
-                landingPosition;
+                landingPosition + landingNormal * (landingMarkerSize * .45f);
         }
     }
 
@@ -211,5 +227,8 @@ public class LaunchTrajectoryPreview : MonoBehaviour
 
         if (previewMaterial != null)
             Destroy(previewMaterial);
+
+        if (markerMaterial != null)
+            Destroy(markerMaterial);
     }
 }

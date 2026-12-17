@@ -6,8 +6,8 @@ public class PlanetAsteroidField : MonoBehaviour
     public GameObject[] asteroidPrefabs;
 
     [Header("Asteroid Count")]
-    [Range(0, 100)]
-    public int asteroidCount = 12;
+    [Range(0, 500)]
+    public int asteroidCount = 48;
 
     [Header("Planet Gravity")]
     [Tooltip("PlanetBody component containing gravityRange.")]
@@ -31,8 +31,10 @@ public class PlanetAsteroidField : MonoBehaviour
     public float maximumOrbitTilt = 90f;
 
     [Header("Asteroid Size")]
-    public float minAsteroidScale = 0.3f;
-    public float maxAsteroidScale = 1f;
+    // The imported asteroid mesh is intentionally authored very small, so
+    // these values keep generated rocks visible at the game's world scale.
+    public float minAsteroidScale = 5f;
+    public float maxAsteroidScale = 14f;
 
     [Header("Self Rotation")]
     public float minRotationSpeed = 15f;
@@ -41,6 +43,12 @@ public class PlanetAsteroidField : MonoBehaviour
     [Header("Generation")]
     public int randomSeed = 12345;
     public bool generateOnStart = true;
+
+    [Header("Route Hazard Network")]
+    [Tooltip("When enabled on the master field, creates hazard belts around the named route planets.")]
+    public bool spawnNamedHazards = false;
+    public string[] hazardPlanetNames = { "Planet_H", "Planet_N", "Planet_R", "Planet_Z", "Planet_AD" };
+    [Range(2, 60)] public int hazardAsteroidsPerPlanet = 7;
 
     private Transform asteroidContainer;
 
@@ -57,6 +65,45 @@ public class PlanetAsteroidField : MonoBehaviour
         if (generateOnStart)
         {
             GenerateAsteroids();
+        }
+
+        if (spawnNamedHazards)
+            CreateNamedHazardBelts();
+    }
+
+    private void CreateNamedHazardBelts()
+    {
+        if (hazardPlanetNames == null) return;
+
+        for (int hazardIndex = 0; hazardIndex < hazardPlanetNames.Length; hazardIndex++)
+        {
+            string planetName = hazardPlanetNames[hazardIndex];
+            GameObject target = GameObject.Find(planetName);
+            PlanetBody body = target != null ? target.GetComponent<PlanetBody>() : null;
+            if (body == null || body == planetBody) continue;
+
+            PlanetAsteroidField field = body.GetComponent<PlanetAsteroidField>();
+            if (field == null)
+                field = body.gameObject.AddComponent<PlanetAsteroidField>();
+
+            field.asteroidPrefabs = asteroidPrefabs;
+            // Every hazard region has its own readable identity: density,
+            // size, tilt, orbit width and speed all vary by route sector.
+            field.asteroidCount = hazardAsteroidsPerPlanet + (hazardIndex % 4) * 3;
+            field.randomSeed = randomSeed + StableSeed(planetName);
+            field.auraClearance = auraClearance;
+            field.orbitWidth = orbitWidth + (hazardIndex % 3) * 2f;
+            field.minOrbitSpeed = minOrbitSpeed + hazardIndex * .7f;
+            field.maxOrbitSpeed = maxOrbitSpeed + hazardIndex * 2.5f;
+            field.maximumOrbitTilt = Mathf.Clamp(maximumOrbitTilt - hazardIndex * 8f, 28f, 90f);
+            float sizeFactor = 0.8f + (hazardIndex % 4) * .15f;
+            field.minAsteroidScale = minAsteroidScale * sizeFactor;
+            field.maxAsteroidScale = maxAsteroidScale * (1f + (hazardIndex % 3) * .2f);
+            field.minRotationSpeed = minRotationSpeed + hazardIndex * 4f;
+            field.maxRotationSpeed = maxRotationSpeed + hazardIndex * 8f;
+            field.planetBody = body;
+            field.spawnNamedHazards = false;
+            field.GenerateAsteroids();
         }
     }
 
@@ -142,8 +189,7 @@ public class PlanetAsteroidField : MonoBehaviour
 
         // Inner orbit = Planet radius + Gravity range + 1.
         float innerOrbitRadius =
-            planetRadius +
-            gravityRange +
+            planetBody.GravityRadius +
             Mathf.Max(0f, auraClearance);
 
         // Outer orbit is adjustable.
@@ -360,6 +406,17 @@ public class PlanetAsteroidField : MonoBehaviour
             max,
             (float)random.NextDouble()
         );
+    }
+
+    private static int StableSeed(string value)
+    {
+        unchecked
+        {
+            int hash = 17;
+            for (int i = 0; i < value.Length; i++)
+                hash = hash * 31 + value[i];
+            return hash;
+        }
     }
 
     private Quaternion RandomRotation(

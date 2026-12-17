@@ -1,3 +1,4 @@
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -86,13 +87,50 @@ public class PauseMenuManager : MonoBehaviour
 
         TMP_Text title = results.transform.Find("PauseTitle").GetComponent<TMP_Text>();
         title.text = "DELIVERY COMPLETE";
+        title.color = new Color(1f, .78f, .25f);
         TMP_Text summary = Instantiate(title, title.transform.parent);
         summary.name = "DeliverySummary";
         summary.rectTransform.anchoredPosition = new Vector2(0f, 112f);
         summary.rectTransform.sizeDelta = new Vector2(1000f, 100f);
         summary.fontSize = 32f;
-        int halfStars = (condition + 5) / 10;
-        summary.text = $"Package condition: {condition}%\nRating: {halfStars / 2f:0.#} / 5 stars";
+        float stars = GetStarRating(condition);
+        summary.text = $"PACKAGE CONDITION  {condition}%\n{GetRatingLabel(stars)}";
+
+        GameObject starDisplay = new GameObject("DeliveryStars", typeof(RectTransform));
+        starDisplay.transform.SetParent(title.transform.parent, false);
+        RectTransform starRow = starDisplay.GetComponent<RectTransform>();
+        starRow.anchorMin = new Vector2(.5f, .5f);
+        starRow.anchorMax = new Vector2(.5f, .5f);
+        starRow.pivot = new Vector2(.5f, .5f);
+        starRow.anchoredPosition = new Vector2(0f, 28f);
+        starRow.sizeDelta = new Vector2(380f, 72f);
+
+        for (int i = 0; i < 5; i++)
+        {
+            GameObject starObject = new GameObject(
+                "Star_" + (i + 1),
+                typeof(RectTransform),
+                typeof(StarRatingGraphic));
+            starObject.transform.SetParent(starDisplay.transform, false);
+            RectTransform starRect = starObject.GetComponent<RectTransform>();
+            starRect.anchorMin = new Vector2(.5f, .5f);
+            starRect.anchorMax = new Vector2(.5f, .5f);
+            starRect.pivot = new Vector2(.5f, .5f);
+            starRect.anchoredPosition = new Vector2((i - 2) * 70f, 0f);
+            starRect.sizeDelta = new Vector2(58f, 58f);
+
+            StarRatingGraphic graphic = starObject.GetComponent<StarRatingGraphic>();
+            graphic.SetFill(Mathf.Clamp01(stars - i));
+            graphic.raycastTarget = false;
+        }
+
+        TMP_Text advice = Instantiate(title, title.transform.parent);
+        advice.name = "DeliveryAdvice";
+        advice.rectTransform.anchoredPosition = new Vector2(0f, -38f);
+        advice.rectTransform.sizeDelta = new Vector2(1000f, 60f);
+        advice.fontSize = 20f;
+        advice.color = new Color(.76f, .82f, .9f);
+        advice.text = GetRatingAdvice(stars);
 
         Transform retry = results.transform.Find("RestartButton");
         retry.GetComponentInChildren<TMP_Text>().text = "RETRY";
@@ -104,6 +142,60 @@ public class PauseMenuManager : MonoBehaviour
         Cursor.visible = true;
         results.SetActive(true);
         EventSystem.current?.SetSelectedGameObject(retry.GetComponent<Button>().gameObject);
+
+        CanvasGroup group = results.GetComponent<CanvasGroup>();
+        if (group == null) group = results.AddComponent<CanvasGroup>();
+        group.alpha = 0f;
+        results.transform.localScale = Vector3.one * .94f;
+        StartCoroutine(AnimateResults(results, group));
+    }
+
+    private static float GetStarRating(int condition)
+    {
+        if (condition >= 95) return 5f;
+        if (condition >= 90) return 4.5f;
+        if (condition >= 80) return 4f;
+        if (condition >= 70) return 3.5f;
+        if (condition >= 60) return 3f;
+        if (condition >= 45) return 2.5f;
+        if (condition >= 25) return 2f;
+        if (condition > 0) return 1f;
+        return 0;
+    }
+
+    private static string GetRatingLabel(float stars)
+    {
+        if (stars >= 5f) return "PERFECT DELIVERY  •  5 / 5";
+        if (stars >= 4.5f) return "EXCELLENT DELIVERY  •  4.5 / 5";
+        if (stars >= 4f) return "EXCELLENT DELIVERY  •  4 / 5";
+        if (stars >= 3.5f) return "SOLID DELIVERY  •  3.5 / 5";
+        if (stars >= 3f) return "SOLID DELIVERY  •  3 / 5";
+        if (stars >= 2.5f) return "ROUGH DELIVERY  •  2.5 / 5";
+        if (stars >= 2f) return "ROUGH DELIVERY  •  2 / 5";
+        if (stars >= 1f) return "DAMAGED DELIVERY  •  1 / 5";
+        return "PACKAGE LOST  •  0 / 5";
+    }
+
+    private static string GetRatingAdvice(float stars)
+    {
+        return stars >= 4
+            ? "Clean landing. The route is ready for a faster run."
+            : "Use a lower launch power and soften the next landing.";
+    }
+
+    private IEnumerator AnimateResults(GameObject results, CanvasGroup group)
+    {
+        float elapsed = 0f;
+        while (elapsed < .28f)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, elapsed / .28f);
+            group.alpha = t;
+            results.transform.localScale = Vector3.Lerp(Vector3.one * .94f, Vector3.one, t);
+            yield return null;
+        }
+        group.alpha = 1f;
+        results.transform.localScale = Vector3.one;
     }
 
     public void RestartGame()

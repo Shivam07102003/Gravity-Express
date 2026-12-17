@@ -9,16 +9,55 @@ public class PackagePickup : MonoBehaviour
     public float pickupRange = 4f;
 
     [Header("Landing Impact Speeds")]
-    [SerializeField, Min(0f)] private float roughSpeed = 8f;
-    [SerializeField, Min(0f)] private float dangerousSpeed = 14f;
-    [SerializeField, Min(0f)] private float hardSpeed = 22f;
-    [SerializeField, Min(0f)] private float crashSpeed = 32f;
+    // Normal powered landings should not damage the package. Damage begins
+    // only once the impact is clearly outside a controlled landing.
+    [SerializeField, Min(0f)] private float roughSpeed = 12f;
+    [SerializeField, Min(0f)] private float dangerousSpeed = 36f;
+    [SerializeField, Min(0f)] private float mediumHardSpeed = 44f;
+    [SerializeField, Min(0f)] private float hardSpeed = 52f;
+    [SerializeField, Min(0f)] private float hardVeryHardSpeed = 60f;
+    [SerializeField, Min(0f)] private float veryHardSpeed = 66f;
+    [SerializeField, Min(0f)] private float superFastSpeed = 72f;
 
     private Package carriedPackage;
+    private PowerBoots powerBoots;
+    private Rigidbody playerRigidbody;
+    private PlanetBody atmospherePlanet;
+    private bool insideAtmosphere;
     private bool deliveryCompleted = false;
     private readonly HashSet<Collider> planetContacts = new();
 
     public bool HasPackage => carriedPackage != null;
+
+    private void Awake()
+    {
+        powerBoots = GetComponent<PowerBoots>();
+        playerRigidbody = GetComponent<Rigidbody>();
+    }
+
+    private void FixedUpdate()
+    {
+        if (!HasPackage || powerBoots == null || !powerBoots.IsFlying)
+        {
+            insideAtmosphere = false;
+            atmospherePlanet = null;
+            return;
+        }
+
+        PlanetBody candidate = powerBoots.planetGravity != null
+            ? powerBoots.planetGravity.CurrentPlanet
+            : null;
+
+        bool inField = candidate != null &&
+            Vector3.Distance(transform.position, candidate.Center) <= candidate.GravityRadius;
+
+        if (inField && !insideAtmosphere)
+        {
+            atmospherePlanet = candidate;
+        }
+
+        insideAtmosphere = inField;
+    }
 
     private void OnCollisionEnter(Collision collision)
     {
@@ -29,6 +68,11 @@ public class PackagePickup : MonoBehaviour
         bool firstContact = planetContacts.Count == 0;
         planetContacts.Add(collision.collider);
         if (!firstContact || !HasPackage || collision.contactCount == 0)
+            return;
+
+        // Walking, standing, and ordinary gravity contact must never damage
+        // the package. Only a Power Boots landing can arm impact damage.
+        if (powerBoots != null && !powerBoots.IsLandingWindow)
             return;
 
         Vector3 outward = (transform.position - planet.Center).normalized;
@@ -43,16 +87,79 @@ public class PackagePickup : MonoBehaviour
         if (speed < roughSpeed)
             return;
 
-        if (speed < dangerousSpeed)
+        // Damage uses only the velocity remaining at the landing contact.
+        // Launch power and the distance travelled do not affect damage.
+        float impactSpeed = speed;
+
+        Vector3 forward = Vector3.ProjectOnPlane(transform.forward, outward).normalized;
+        Vector3 slipDirection = Vector3.ProjectOnPlane(
+            transform.forward + collision.relativeVelocity * .04f,
+            outward);
+
+        // Soft landing: no damage and no drop. The catch animation is purely
+        // visual and gives the player feedback without punishing control.
+        if (impactSpeed < dangerousSpeed)
         {
-            carriedPackage.Slip();
+            carriedPackage.Slip(0, slipDirection);
             return;
         }
 
-        int damage = speed >= crashSpeed ? 20 : speed >= hardSpeed ? 10 : 5;
-        Vector3 forward = Vector3.ProjectOnPlane(transform.forward, outward).normalized;
-        Vector3 velocity = forward * (0.7f * damage) + outward * (2f + 0.2f * damage);
-        carriedPackage.DropFromImpact(planet, damage, velocity, transform.right * (0.55f * damage));
+        // Medium landing: 1-5% damage.
+        if (impactSpeed < mediumHardSpeed)
+        {
+            int damage = Random.Range(1, 6);
+            DropPackage(planet, damage, forward, outward, 1f);
+            return;
+        }
+
+        // Medium-to-hard landing: 6-10% damage.
+        if (impactSpeed < hardSpeed)
+        {
+            int damage = Random.Range(6, 11);
+            DropPackage(planet, damage, forward, outward, 1f);
+            return;
+        }
+
+        // Hard landing: 11-15% damage.
+        if (impactSpeed < hardVeryHardSpeed)
+        {
+            int damage = Random.Range(11, 16);
+            DropPackage(planet, damage, forward, outward, 1.7f);
+            return;
+        }
+
+        // Hard-to-very-hard landing: 16-20% damage.
+        if (impactSpeed < veryHardSpeed)
+        {
+            int damage = Random.Range(16, 21);
+            DropPackage(planet, damage, forward, outward, 1.7f);
+            return;
+        }
+
+        // Very-hard landing: 21-30% damage.
+        if (impactSpeed < superFastSpeed)
+        {
+            int damage = Random.Range(21, 31);
+            DropPackage(planet, damage, forward, outward, 2.5f);
+            return;
+        }
+
+        // Super-fast landing: 30-45% damage.
+        int catastrophicDamage = Random.Range(30, 46);
+        DropPackage(planet, catastrophicDamage, forward, outward, 2.5f);
+    }
+
+    private void DropPackage(
+        PlanetBody planet,
+        int damage,
+        Vector3 forward,
+        Vector3 outward,
+        float throwMultiplier)
+    {
+        Vector3 velocity = forward * ((2f + 0.3f * damage) * throwMultiplier)
+            + outward * ((2f + 0.22f * damage) * throwMultiplier);
+        Vector3 spin = transform.right * (0.45f * damage * throwMultiplier);
+        carriedPackage.DropFromImpact(planet, damage, velocity, spin);
         carriedPackage = null;
     }
 
@@ -159,7 +266,7 @@ public class PackagePickup : MonoBehaviour
 
         if (carriedPackage != null)
         {
-            message = $"Package condition: {carriedPackage.Condition}%   |   Q: Drop";
+            message = $"Package condition: {carriedPackage.Condition}%";
         }
         else if (FindNearestPackage() != null)
         {

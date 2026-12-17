@@ -13,6 +13,13 @@ public class PlanetBody : MonoBehaviour
 
     [Header("Gravity")]
     public float gravityStrength = 14f;
+    [Tooltip("Makes larger planets pull more strongly and small planets feel lighter.")]
+    public bool scaleGravityWithSize = true;
+    [Min(0.1f)] public float gravityReferenceRadius = 10f;
+    [Min(1f)] public float maxSizeGravityMultiplier = 2.5f;
+    [Min(1f)] public float maxGravityRangeMultiplier = 3.5f;
+    [Tooltip("Larger planets receive a wider atmosphere/gravity aura, keeping meteor belts away from their surfaces.")]
+    public bool scaleGravityRangeWithSize = true;
     [Tooltip("How far gravity extends beyond the physical surface, in world units")]
     public float gravityRange = 28f;
     [Tooltip("Gravity fades near the outside of the gravity field")]
@@ -53,7 +60,16 @@ public class PlanetBody : MonoBehaviour
         }
     }
 
-    public float GravityRadius => SurfaceRadius + Mathf.Max(0f, gravityRange);
+    public float GravityRadius
+    {
+        get
+        {
+            float sizeMultiplier = scaleGravityRangeWithSize
+                ? Mathf.Min(maxGravityRangeMultiplier, SurfaceRadius / Mathf.Max(0.1f, gravityReferenceRadius))
+                : 1f;
+            return SurfaceRadius + Mathf.Max(0f, gravityRange) * sizeMultiplier;
+        }
+    }
 
     // Kept for compatibility with scripts using these method names.
     public Vector3 GetGravityDirection(Vector3 position)
@@ -74,7 +90,10 @@ public class PlanetBody : MonoBehaviour
         float fade = Mathf.Clamp01((GravityRadius - distance) /
             Mathf.Max(0.01f, edgeFadeDistance));
         fade = fade * fade * (3f - 2f * fade); // smooth falloff at outer edge
-        return Mathf.Max(0f, gravityStrength) * fade;
+        float sizeMultiplier = scaleGravityWithSize
+            ? Mathf.Min(maxSizeGravityMultiplier, SurfaceRadius / Mathf.Max(0.1f, gravityReferenceRadius))
+            : 1f;
+        return Mathf.Max(0f, gravityStrength) * sizeMultiplier * fade;
     }
 
     private void OnDrawGizmos()

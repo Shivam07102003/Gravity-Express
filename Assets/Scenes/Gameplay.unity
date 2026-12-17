@@ -329,8 +329,8 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
-  field of view: 60
+  far clip plane: 1400
+  field of view: 52
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -420,7 +420,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThirdPersonCamera
   target: {fileID: 587117535}
-  distance: 6
+  distance: 8
   height: 2
   mouseSensitivity: 3
   smoothSpeed: 8
@@ -908,7 +908,7 @@ Transform:
   m_GameObject: {fileID: 587117530}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 7, z: 0}
+  m_LocalPosition: {x: 0, y: 20, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -958,19 +958,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   knockbackDuration: 0.3
---- !u!114 &587117542
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 587117530}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dfa1e8ef3b7c4b8e969ef12d3d3d40e5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PlanetMinimap
-  deliveryZone: {fileID: 1381303364}
 --- !u!114 &587117538
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -985,6 +972,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PackagePickup
   holdPoint: {fileID: 1046317385}
   pickupRange: 2
+  roughSpeed: 12
+  dangerousSpeed: 36
+  mediumHardSpeed: 44
+  hardSpeed: 52
+  hardVeryHardSpeed: 60
+  veryHardSpeed: 66
+  superFastSpeed: 72
 --- !u!114 &587117539
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1005,7 +999,7 @@ MonoBehaviour:
   maximumPower: 42
   selectedPower: 30
   lowestSelectablePower: 5
-  highestSelectablePower: 60
+  highestSelectablePower: 100
   scrollPowerStep: 2
   upwardWeight: 0.85
   forwardWeight: 1.5
@@ -1045,14 +1039,14 @@ MonoBehaviour:
   - {fileID: 1940000065}
   - {fileID: 1940000075}
   - {fileID: 1900000005}
-  predictionSteps: 220
+  predictionSteps: 420
   timeStep: 0.04
   planetSurfaceMask:
     serializedVersion: 2
     m_Bits: 128
   lineWidth: 0.12
   trajectoryColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  landingMarkerSize: 1.2
+  landingMarkerSize: 2.2
 --- !u!120 &587117541
 LineRenderer:
   serializedVersion: 3
@@ -1163,6 +1157,20 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
+--- !u!114 &587117542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 587117530}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfa1e8ef3b7c4b8e969ef12d3d3d40e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlanetMinimap
+  legendToggleKey: 108
+  mapToggleKey: 109
 --- !u!1 &705621846
 GameObject:
   m_ObjectHideFlags: 0
@@ -1975,13 +1983,33 @@ MonoBehaviour:
   refreshInterval: 2
   atmosphereMaterial: {fileID: 2100000, guid: 8f79a0fdd7775664bbbfdcbd07ef1184, type: 2}
   radiusMultiplier: 1
-  planetAColor: {r: 0.2627451, g: 0.8392157, b: 0.627451, a: 1}
-  planetBColor: {r: 0.9019608, g: 0.41960785, b: 0.33333334, a: 1}
-  planetCColor: {r: 0.45490196, g: 0.78431374, b: 0.9529412, a: 1}
-  planetDColor: {r: 0.50980395, g: 0.6156863, b: 0.73333335, a: 1}
-  planetEColor: {r: 0.95686275, g: 0.67058825, b: 0.38431373, a: 1}
-  planetFColor: {r: 0.7019608, g: 0.54509807, b: 1, a: 1}
-  planetGColor: {r: 0.33333334, g: 0.8392157, b: 0.75686276, a: 1}
+  planetSizeMultiplier: 1.65
+  spawnLandableMoons: 1
+  moonPlanetNames:
+  - Planet_C
+  - Planet_E
+  - Planet_H
+  - Planet_J
+  - Planet_K
+  - Planet_N
+  - Planet_R
+  - Planet_Z
+  - Planet_AD
+  moonsPerPlanet: 1
+  spawnRouteAsteroidBelt: 1
+  asteroidPrefabs:
+  - {fileID: 5940646219081934038, guid: 2ab438d662f068f49a50b945d7a706d2, type: 3}
+  - {fileID: 6564730099423752833, guid: dcca3f98ce7c2ef458c414ffc089d569, type: 3}
+  - {fileID: 8826841272557453033, guid: d9bab27a48c5eba46afc9f15c71b1f58, type: 3}
+  - {fileID: 863039665109134068, guid: b0e2489d062f558488cfcc214becf9ba, type: 3}
+  - {fileID: 8414508326170558105, guid: c7061c1cdbdcdc1479683a75b997cdc6, type: 3}
+  - {fileID: 294014543759657150, guid: 18d83935fa2763f4bb17ba45d58090b8, type: 3}
+  routeAsteroidCount: 3420
+  routeBeltWidth: 35
+  routePlanetClearance: 80
+  applyBaseMapLayout: 1
+  minimumAdjacentPlanetDistance: 200
+  maximumAdjacentPlanetDistance: 600
   defaultAtmosphereColor: {r: 0.39215687, g: 0.74509805, b: 1, a: 1}
   playerGravity: {fileID: 587117536}
   trajectoryPreview: {fileID: 587117540}
@@ -2243,7 +2271,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1351694144
 Transform:
   m_ObjectHideFlags: 0
@@ -2372,7 +2400,7 @@ Transform:
   m_GameObject: {fileID: 1381303359}
   serializedVersion: 2
   m_LocalRotation: {x: -0.04844313, y: 0.05752307, z: -0.31363976, w: 0.9465593}
-  m_LocalPosition: {x: 246.6, y: 10, z: 0.86}
+  m_LocalPosition: {x: 3400, y: 30, z: 0.86}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2397,6 +2425,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DeliveryZone
   destination: {fileID: 1940000055}
   beamShader: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+  showDeliveryStation: 1
 --- !u!1 &1508901071
 GameObject:
   m_ObjectHideFlags: 0
@@ -2533,7 +2562,7 @@ Transform:
   m_GameObject: {fileID: 1508901071}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2, y: 5.5, z: 0}
+  m_LocalPosition: {x: 390, y: 22, z: 0}
   m_LocalScale: {x: 0.6, y: 0.6, z: 0.6}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2553,7 +2582,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 292370531ddff71458398aebb115c614, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PackageGravity
-  planet: {fileID: 1838843657}
+  planet: {fileID: 0}
   gravityStrength: 25
 --- !u!114 &1508901078
 MonoBehaviour:
@@ -2568,6 +2597,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Package
   isCarried: 0
+  showPickupStation: 1
 --- !u!1 &1523433786
 GameObject:
   m_ObjectHideFlags: 0
@@ -3061,6 +3091,11 @@ MonoBehaviour:
   surfaceCollider: {fileID: 1838843654}
   fallbackSurfaceRadius: 10
   gravityStrength: 15
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 10
   showGravityBoundary: 1
@@ -3078,7 +3113,6 @@ GameObject:
   - component: {fileID: 1900000002}
   - component: {fileID: 1900000001}
   - component: {fileID: 1900000005}
-  - component: {fileID: 1900000006}
   m_Layer: 7
   m_Name: Planet_B
   m_TagString: Planet
@@ -3173,8 +3207,8 @@ Transform:
   m_GameObject: {fileID: 1900000000}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 52, y: 0, z: 0}
-  m_LocalScale: {x: 16, y: 16, z: 16}
+  m_LocalPosition: {x: 390, y: 0, z: 0}
+  m_LocalScale: {x: 24, y: 24, z: 24}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -3194,37 +3228,15 @@ MonoBehaviour:
   surfaceCollider: {fileID: 1900000001}
   fallbackSurfaceRadius: 10
   gravityStrength: 16
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 8
   edgeFadeDistance: 9
   showGravityBoundary: 1
   boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
---- !u!114 &1900000006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1900000000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f87b3d47ee070c41befdaca88156b2d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlanetAsteroidField
-  asteroidPrefabs:
-  - {fileID: 5940646219081934038, guid: 2ab438d662f068f49a50b945d7a706d2, type: 3}
-  asteroidCount: 12
-  planetBody: {fileID: 1900000005}
-  auraClearance: 1
-  orbitWidth: 6
-  minOrbitSpeed: 5
-  maxOrbitSpeed: 20
-  maximumOrbitTilt: 90
-  minAsteroidScale: 2
-  maxAsteroidScale: 15
-  minRotationSpeed: 15
-  maxRotationSpeed: 60
-  randomSeed: 12345
-  generateOnStart: 1
 --- !u!1 &1900000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -3332,8 +3344,8 @@ Transform:
   m_GameObject: {fileID: 1900000010}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -25, y: 50, z: 82}
-  m_LocalScale: {x: 14, y: 14, z: 14}
+  m_LocalPosition: {x: 520, y: 70, z: 90}
+  m_LocalScale: {x: 30, y: 30, z: 30}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -3353,6 +3365,11 @@ MonoBehaviour:
   surfaceCollider: {fileID: 1900000011}
   fallbackSurfaceRadius: 10
   gravityStrength: 12
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 7
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -4459,8 +4476,8 @@ Transform:
   m_GameObject: {fileID: 1940000000}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 30, y: -22, z: 109}
-  m_LocalScale: {x: 30, y: 30, z: 30}
+  m_LocalPosition: {x: 650, y: -60, z: -80}
+  m_LocalScale: {x: 38, y: 38, z: 38}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -4479,9 +4496,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1940000001}
   fallbackSurfaceRadius: 10
-  gravityStrength: 50
-  gravityRange: 18
-  edgeFadeDistance: 12
+  gravityStrength: 14
+  scaleGravityWithSize: 0
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 0
+  gravityRange: 9
+  edgeFadeDistance: 6
   showGravityBoundary: 1
   boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
 --- !u!1 &1940000010
@@ -4497,7 +4519,6 @@ GameObject:
   - component: {fileID: 1940000012}
   - component: {fileID: 1940000011}
   - component: {fileID: 1940000015}
-  - component: {fileID: 1940000016}
   m_Layer: 7
   m_Name: Planet_E
   m_TagString: Planet
@@ -4592,8 +4613,8 @@ Transform:
   m_GameObject: {fileID: 1940000010}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 95, y: -38, z: 100}
-  m_LocalScale: {x: 12, y: 12, z: 12}
+  m_LocalPosition: {x: 760, y: 20, z: 35}
+  m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -4613,37 +4634,15 @@ MonoBehaviour:
   surfaceCollider: {fileID: 1940000011}
   fallbackSurfaceRadius: 10
   gravityStrength: 12
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 6
   edgeFadeDistance: 4
   showGravityBoundary: 1
   boundaryColor: {r: 0.2, g: 0.9, b: 1, a: 0.6}
---- !u!114 &1940000016
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1940000010}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f87b3d47ee070c41befdaca88156b2d, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PlanetAsteroidField
-  asteroidPrefabs:
-  - {fileID: 5940646219081934038, guid: 2ab438d662f068f49a50b945d7a706d2, type: 3}
-  asteroidCount: 6
-  planetBody: {fileID: 1940000015}
-  auraClearance: 1
-  orbitWidth: 6
-  minOrbitSpeed: 5
-  maxOrbitSpeed: 15
-  maximumOrbitTilt: 90
-  minAsteroidScale: 2
-  maxAsteroidScale: 6
-  minRotationSpeed: 15
-  maxRotationSpeed: 60
-  randomSeed: 12346
-  generateOnStart: 1
 --- !u!1 &1940000020
 GameObject:
   m_ObjectHideFlags: 0
@@ -4751,8 +4750,8 @@ Transform:
   m_GameObject: {fileID: 1940000020}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -35, y: -58, z: -82}
-  m_LocalScale: {x: 18, y: 18, z: 18}
+  m_LocalPosition: {x: 910, y: -110, z: -140}
+  m_LocalScale: {x: 27, y: 27, z: 27}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -4772,6 +4771,11 @@ MonoBehaviour:
   surfaceCollider: {fileID: 1940000021}
   fallbackSurfaceRadius: 10
   gravityStrength: 14
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 6
   showGravityBoundary: 1
@@ -4883,8 +4887,8 @@ Transform:
   m_GameObject: {fileID: 1940000030}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 35, y: 23, z: -109}
-  m_LocalScale: {x: 18, y: 18, z: 18}
+  m_LocalPosition: {x: 1010, y: 35, z: -20}
+  m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -4904,6 +4908,11 @@ MonoBehaviour:
   surfaceCollider: {fileID: 1940000031}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5015,8 +5024,8 @@ Transform:
   m_GameObject: {fileID: 1940000040}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 101, y: 0, z: 18}
-  m_LocalScale: {x: 17, y: 17, z: 17}
+  m_LocalPosition: {x: 1170, y: -140, z: -120}
+  m_LocalScale: {x: 64, y: 64, z: 64}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -5031,11 +5040,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1940000041}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5147,8 +5161,8 @@ Transform:
   m_GameObject: {fileID: 1940000050}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 250, y: 0, z: 0}
-  m_LocalScale: {x: 20, y: 20, z: 20}
+  m_LocalPosition: {x: 3400, y: 0, z: 0}
+  m_LocalScale: {x: 32, y: 32, z: 32}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -5163,11 +5177,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1940000051}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5279,8 +5298,8 @@ Transform:
   m_GameObject: {fileID: 1940000060}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 150, y: 6, z: -5}
-  m_LocalScale: {x: 22, y: 22, z: 22}
+  m_LocalPosition: {x: 1300, y: 100, z: 140}
+  m_LocalScale: {x: 82, y: 82, z: 82}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -5295,11 +5314,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1940000061}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5411,8 +5435,8 @@ Transform:
   m_GameObject: {fileID: 1940000070}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 200, y: -2, z: 15}
-  m_LocalScale: {x: 16, y: 16, z: 16}
+  m_LocalPosition: {x: 1430, y: -110, z: -80}
+  m_LocalScale: {x: 68, y: 68, z: 68}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -5427,11 +5451,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1940000071}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5543,8 +5572,8 @@ Transform:
   m_GameObject: {fileID: 1950000000}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -25, y: -65, z: 69}
-  m_LocalScale: {x: 21, y: 21, z: 21}
+  m_LocalPosition: {x: 1235, y: 20, z: 35}
+  m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -5559,11 +5588,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000001}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5675,8 +5709,8 @@ Transform:
   m_GameObject: {fileID: 1950000010}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 90, y: 41, z: -100}
-  m_LocalScale: {x: 13, y: 13, z: 13}
+  m_LocalPosition: {x: 1690, y: -80, z: -150}
+  m_LocalScale: {x: 28, y: 28, z: 28}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -5691,11 +5725,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000011}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5807,8 +5846,8 @@ Transform:
   m_GameObject: {fileID: 1950000020}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 150, y: -16, z: -111}
-  m_LocalScale: {x: 12, y: 12, z: 12}
+  m_LocalPosition: {x: 1375, y: -20, z: 25}
+  m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -5823,11 +5862,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000021}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -5939,7 +5983,7 @@ Transform:
   m_GameObject: {fileID: 1950000030}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 160, y: 15, z: 111}
+  m_LocalPosition: {x: 1495, y: 30, z: -15}
   m_LocalScale: {x: 15, y: 15, z: 15}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5955,11 +5999,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000031}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6071,8 +6120,8 @@ Transform:
   m_GameObject: {fileID: 1950000040}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 160, y: 87, z: -18}
-  m_LocalScale: {x: 16, y: 16, z: 16}
+  m_LocalPosition: {x: 1990, y: 160, z: -120}
+  m_LocalScale: {x: 17, y: 17, z: 17}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -6087,11 +6136,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000041}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6203,8 +6257,8 @@ Transform:
   m_GameObject: {fileID: 1950000050}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 100, y: -83, z: -49}
-  m_LocalScale: {x: 21, y: 21, z: 21}
+  m_LocalPosition: {x: 2080, y: -130, z: -90}
+  m_LocalScale: {x: 29, y: 29, z: 29}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -6219,11 +6273,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000051}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6335,7 +6394,7 @@ Transform:
   m_GameObject: {fileID: 1950000060}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 285, y: -68, z: 58}
+  m_LocalPosition: {x: 2170, y: 110, z: 140}
   m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6351,11 +6410,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000061}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6467,8 +6531,8 @@ Transform:
   m_GameObject: {fileID: 1950000070}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 215, y: -5, z: 113}
-  m_LocalScale: {x: 12, y: 12, z: 12}
+  m_LocalPosition: {x: 2200, y: 30, z: -20}
+  m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -6483,11 +6547,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000071}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6599,7 +6668,7 @@ Transform:
   m_GameObject: {fileID: 1950000080}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -30, y: 70, z: -69}
+  m_LocalPosition: {x: 2350, y: 130, z: -130}
   m_LocalScale: {x: 13, y: 13, z: 13}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6615,11 +6684,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000081}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6731,7 +6805,7 @@ Transform:
   m_GameObject: {fileID: 1950000090}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 25, y: -79, z: -26}
+  m_LocalPosition: {x: 2440, y: -110, z: -60}
   m_LocalScale: {x: 22, y: 22, z: 22}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6747,11 +6821,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000091}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6863,7 +6942,7 @@ Transform:
   m_GameObject: {fileID: 1950000100}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 275, y: 49, z: 93}
+  m_LocalPosition: {x: 2530, y: 150, z: 120}
   m_LocalScale: {x: 15, y: 15, z: 15}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6879,11 +6958,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000101}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -6995,7 +7079,7 @@ Transform:
   m_GameObject: {fileID: 1950000110}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 95, y: 72, z: 49}
+  m_LocalPosition: {x: 2620, y: -140, z: -140}
   m_LocalScale: {x: 13, y: 13, z: 13}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7011,11 +7095,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000111}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -7127,7 +7216,7 @@ Transform:
   m_GameObject: {fileID: 1950000120}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 155, y: -81, z: 18}
+  m_LocalPosition: {x: 2710, y: 100, z: 80}
   m_LocalScale: {x: 23, y: 23, z: 23}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7143,11 +7232,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000121}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -7259,7 +7353,7 @@ Transform:
   m_GameObject: {fileID: 1950000130}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 30, y: 85, z: 26}
+  m_LocalPosition: {x: 2770, y: 25, z: 25}
   m_LocalScale: {x: 14, y: 14, z: 14}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7275,11 +7369,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000131}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -7391,7 +7490,7 @@ Transform:
   m_GameObject: {fileID: 1950000140}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 275, y: 73, z: -58}
+  m_LocalPosition: {x: 2890, y: 140, z: -100}
   m_LocalScale: {x: 16, y: 16, z: 16}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7407,11 +7506,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000141}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -7523,8 +7627,8 @@ Transform:
   m_GameObject: {fileID: 1950000150}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 225, y: 6, z: -113}
-  m_LocalScale: {x: 19, y: 19, z: 19}
+  m_LocalPosition: {x: 2940, y: -20, z: 25}
+  m_LocalScale: {x: 15, y: 15, z: 15}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2073554438}
@@ -7539,11 +7643,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000151}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -7655,7 +7764,7 @@ Transform:
   m_GameObject: {fileID: 1950000160}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 220, y: -94, z: -7}
+  m_LocalPosition: {x: 3070, y: 110, z: 130}
   m_LocalScale: {x: 19, y: 19, z: 19}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7671,11 +7780,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000161}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -7787,7 +7901,7 @@ Transform:
   m_GameObject: {fileID: 1950000170}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 215, y: 82, z: 7}
+  m_LocalPosition: {x: 3160, y: -120, z: -120}
   m_LocalScale: {x: 15, y: 15, z: 15}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7803,11 +7917,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000171}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1
@@ -7919,7 +8038,7 @@ Transform:
   m_GameObject: {fileID: 1950000180}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 280, y: -53, z: -93}
+  m_LocalPosition: {x: 3250, y: 150, z: 70}
   m_LocalScale: {x: 18, y: 18, z: 18}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7935,11 +8054,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b97b2393180e05949934ccba35f873de, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlanetBody
   surfaceCollider: {fileID: 1950000181}
   fallbackSurfaceRadius: 10
   gravityStrength: 18
+  scaleGravityWithSize: 1
+  gravityReferenceRadius: 10
+  maxSizeGravityMultiplier: 2.5
+  maxGravityRangeMultiplier: 3.5
+  scaleGravityRangeWithSize: 1
   gravityRange: 9
   edgeFadeDistance: 8
   showGravityBoundary: 1

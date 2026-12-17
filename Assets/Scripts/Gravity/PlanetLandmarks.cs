@@ -21,9 +21,17 @@ internal static class PlanetLandmarks
             shape.transform.localScale = scale;
             shape.transform.localRotation = rotation;
             var renderer = shape.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = surface.sharedMaterial;
+            // Use an instance so landmark render state cannot inherit a
+            // transparent/surface override from the planet material.
+            var landmarkMaterial = new Material(surface.sharedMaterial);
+            landmarkMaterial.renderQueue = 2000; // Geometry / opaque
+            if (landmarkMaterial.HasProperty("_Surface")) landmarkMaterial.SetFloat("_Surface", 0f);
+            if (landmarkMaterial.HasProperty("_Blend")) landmarkMaterial.SetFloat("_Blend", 0f);
+            if (landmarkMaterial.HasProperty("_AlphaClip")) landmarkMaterial.SetFloat("_AlphaClip", 0f);
+            if (landmarkMaterial.HasProperty("_ZWrite")) landmarkMaterial.SetFloat("_ZWrite", 1f);
+            renderer.material = landmarkMaterial;
             var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
+            block.SetColor("_BaseColor", new Color(color.r, color.g, color.b, 1f));
             block.SetFloat("_Smoothness", .12f);
             renderer.SetPropertyBlock(block);
         }
@@ -75,7 +83,9 @@ internal static class PlanetLandmarks
                 float r = Mathf.Sqrt(1-y*y);
                 var normal = new Vector3(r*Mathf.Cos(angle), y, r*Mathf.Sin(angle));
                 var tint = Color.Lerp(surface.sharedMaterial.GetColor("_BaseColor"), color, .16f);
-                Shape(PrimitiveType.Sphere, normal * .488f,
+                // Lift the crater/outcrop above the sphere to avoid z-fighting
+                // and prevent the planet surface from showing through it.
+                Shape(PrimitiveType.Sphere, normal * .515f,
                     new Vector3(width * 1.25f, .035f + height * .095f, width * .82f), tint,
                     Quaternion.FromToRotation(Vector3.up,normal));
             }
