@@ -25,7 +25,10 @@ public class Package : MonoBehaviour
         packageCollider = GetComponent<Collider>();
 
         if (showPickupStation)
+        {
+            rb.isKinematic = true;
             CreatePickupStation();
+        }
     }
 
     public void PickUp(Transform holdPoint)
@@ -90,24 +93,38 @@ public class Package : MonoBehaviour
 
     public void DropFromImpact(PlanetBody planet, int damage, Vector3 velocity, Vector3 spin)
     {
-        Drop();
+        Drop(planet);
         Condition = Mathf.Max(0, Condition - damage);
         GameAudio.PlayDamage();
-        if (TryGetComponent(out PackageGravity gravity))
-            gravity.planet = planet.transform;
-        rb.linearVelocity = velocity;
-        rb.angularVelocity = spin;
+        rb.linearVelocity = Vector3.ClampMagnitude(velocity, 6f);
+        rb.angularVelocity = Vector3.ClampMagnitude(spin, 5f);
     }
 
-    public void Drop()
+    public void Drop(PlanetBody planet)
     {
         isCarried = false;
         slipRemaining = 0f;
 
-        transform.SetParent(null);
+        var player = GetComponentInParent<PackagePickup>();
+        transform.SetParent(null, true);
+        GetComponent<PackageGravity>().planet = planet.transform;
 
         packageCollider.enabled = true;
         rb.isKinematic = false;
+        rb.linearVelocity = Vector3.zero;
+        rb.angularVelocity = Vector3.zero;
+        if (player != null)
+            foreach (var collider in player.GetComponentsInChildren<Collider>())
+                Physics.IgnoreCollision(packageCollider, collider);
+    }
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (isCarried || rb.isKinematic) return;
+        var surface = collision.collider.GetComponentInParent<PlanetBody>();
+        if (surface == null) return;
+        rb.isKinematic = true;
+        transform.SetParent(surface.transform, true);
     }
 
     private void CreatePickupStation()

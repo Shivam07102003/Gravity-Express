@@ -20,6 +20,10 @@ public class PackagePickup : MonoBehaviour
     [SerializeField, Min(0f)] private float superFastSpeed = 72f;
 
     private Package carriedPackage;
+    private Package markedPackage;
+    private float markerUntil;
+    private string impactNotice;
+    private float noticeUntil;
     private PowerBoots powerBoots;
     private Rigidbody playerRigidbody;
     private PlanetBody atmospherePlanet;
@@ -160,7 +164,12 @@ public class PackagePickup : MonoBehaviour
         Vector3 velocity = forward * ((2f + 0.3f * damage) * throwMultiplier)
             + outward * ((2f + 0.22f * damage) * throwMultiplier);
         Vector3 spin = transform.right * (0.45f * damage * throwMultiplier);
+        int before = carriedPackage.Condition;
         carriedPackage.DropFromImpact(planet, damage, velocity, spin);
+        impactNotice = $"Hard landing   −{before - carriedPackage.Condition}%   |   Condition {carriedPackage.Condition}%";
+        noticeUntil = Time.time + 4f;
+        markedPackage = carriedPackage;
+        markerUntil = Time.time + 9f;
         carriedPackage = null;
     }
 
@@ -184,7 +193,14 @@ public class PackagePickup : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Q) &&
             carriedPackage != null)
         {
-            carriedPackage.Drop();
+            PlanetBody surface = powerBoots.planetGravity.CurrentPlanet;
+            if (surface == null || !powerBoots.playerMovement.IsGrounded)
+            {
+                impactNotice = "Land before setting down the package";
+                noticeUntil = Time.time + 2f;
+                return;
+            }
+            carriedPackage.Drop(surface);
             carriedPackage = null;
             GameAudio.PlayDrop();
         }
@@ -233,6 +249,7 @@ public class PackagePickup : MonoBehaviour
         {
             nearest.PickUp(holdPoint);
             carriedPackage = nearest;
+            markedPackage = null;
             GameAudio.PlayPickup();
 
             Debug.Log("Package picked up!");
@@ -267,6 +284,19 @@ public class PackagePickup : MonoBehaviour
             return;
 
         string message = "";
+
+        if (markedPackage != null && Time.time < markerUntil && Camera.main != null)
+        {
+            Vector3 point = Camera.main.WorldToScreenPoint(markedPackage.transform.position);
+            if (point.z < 0f) point.x = Screen.width - point.x;
+            float x = Mathf.Clamp(point.x - 55f, 4f, Screen.width - 114f);
+            float y = Mathf.Clamp(Screen.height - point.y - 32f, 4f, Screen.height - 30f);
+            int distance = Mathf.RoundToInt(Vector3.Distance(transform.position, markedPackage.transform.position));
+            GUI.Box(new Rect(x, y, 110f, 25f), $"Package  {distance} m");
+        }
+
+        if (Time.time < noticeUntil)
+            GUI.Box(new Rect(Screen.width / 2f - 170, Screen.height - 138, 340, 30), impactNotice);
 
         if (carriedPackage != null)
         {
