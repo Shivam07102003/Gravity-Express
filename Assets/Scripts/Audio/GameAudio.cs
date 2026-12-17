@@ -12,6 +12,10 @@ public sealed class GameAudio : MonoBehaviour
     private AudioClip footstepClip;
     private AudioClip dropClip;
     private AudioClip launchClip;
+    private AudioClip chargeClip;
+    private AudioClip boostClip;
+    private AudioClip warningClip;
+    private AudioClip recoveryClip;
     private AudioClip landingClip;
     private AudioClip damageClip;
     private AudioClip asteroidClip;
@@ -66,6 +70,10 @@ public sealed class GameAudio : MonoBehaviour
         footstepClip = CreateTone("Astronaut footstep", 125f, 68f, 0.13f, 0.42f, 0.42f);
         dropClip = CreateTone("Package drop", 180f, 80f, 0.25f, 0.5f, 0.05f);
         launchClip = CreateTone("Power Boots launch", 90f, 440f, 0.55f, 0.55f, 0.08f);
+        chargeClip = CreateTone("Boot capacitor", 175f, 640f, .28f, .32f, .025f);
+        boostClip = CreateTone("Thruster burst", 260f, 52f, .46f, .50f, .38f);
+        warningClip = CreateTone("Suit warning", 740f, 695f, .12f, .32f, 0f);
+        recoveryClip = CreateChord("Checkpoint return", new[] { 330f, 440f, 550f }, .7f);
         landingClip = CreateTone("Landing", 150f, 65f, 0.2f, 0.45f, 0.08f);
         damageClip = CreateTone("Package damage", 105f, 38f, 0.38f, 0.65f, 0.22f);
         asteroidClip = CreateTone("Asteroid hit", 75f, 30f, 0.45f, 0.7f, 0.38f);
@@ -187,6 +195,10 @@ public sealed class GameAudio : MonoBehaviour
     }
     public static void PlayDrop() => instance?.Play(instance.dropClip);
     public static void PlayLaunch() => instance?.Play(instance.launchClip);
+    public static void PlayCharge() => instance?.Play(instance.chargeClip);
+    public static void PlayBoost() => instance?.Play(instance.boostClip);
+    public static void PlayWarning() => instance?.Play(instance.warningClip);
+    public static void PlayRecovery() => instance?.Play(instance.recoveryClip);
     public static void PlayLanding() => instance?.Play(instance.landingClip);
     public static void PlayDamage() => instance?.Play(instance.damageClip);
     public static void PlayAsteroidHit() => instance?.Play(instance.asteroidClip);

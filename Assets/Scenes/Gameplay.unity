@@ -994,18 +994,17 @@ MonoBehaviour:
   cameraTransform: {fileID: 330585546}
   playerMovement: {fileID: 587117537}
   planetGravity: {fileID: 587117536}
-  maxChargeTime: 1.6
+  maxChargeTime: 1.2
   minimumPower: 21
   maximumPower: 42
-  selectedPower: 30
+  selectedPower: 45
   lowestSelectablePower: 5
   highestSelectablePower: 100
   scrollPowerStep: 2
   upwardWeight: 0.85
   forwardWeight: 1.5
   minimumUpwardAngle: 0.25
-  steeringAcceleration: 3
-  totalSteeringBudget: 5
+  steeringAcceleration: 12
   minimumFlightTime: 0.35
   groundCheckDistance: 1.7
   groundLayers:

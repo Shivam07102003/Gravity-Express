@@ -152,6 +152,8 @@ public class LaunchTrajectoryPreview : MonoBehaviour
 
             // Semi-implicit Euler integration.
             velocity += acceleration * timeStep;
+            if (acceleration == Vector3.zero)
+                velocity = PowerBoots.SpaceCruiseVelocity(velocity, timeStep);
 
             Vector3 nextPosition =
                 position + velocity * timeStep;
