@@ -606,19 +606,16 @@ public class PowerBoots : MonoBehaviour
             return;
         }
 
-        GUIStyle powerStyle = new GUIStyle(GUI.skin.box)
+        GUIStyle powerStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 18,
+            fontSize = 16,
             alignment = TextAnchor.MiddleLeft,
             fontStyle = FontStyle.Bold,
-            padding = new RectOffset(14, 14, 6, 6)
+            padding = new RectOffset(0, 0, 0, 0)
         };
         powerStyle.normal.textColor = new Color(.66f, .95f, 1f, 1f);
-        GUI.color = new Color(.01f, .06f, .13f, .9f);
-        GUI.Box(new Rect(15, PlanetMinimap.Bottom + 4, 360, 34), "", powerStyle);
-        GUI.color = Color.white;
-        GUI.Label(new Rect(29, PlanetMinimap.Bottom + 8, 332, 25),
-            "BOOT POWER  //  " + selectedPower.ToString("F0") + "%", powerStyle);
+        GUI.Label(new Rect(15, PlanetMinimap.Bottom + 6, 180, 24),
+            "POWER  " + selectedPower.ToString("F0") + "%", powerStyle);
 
         GUIStyle hintStyle = new GUIStyle(GUI.skin.label)
         {
@@ -627,7 +624,7 @@ public class PowerBoots : MonoBehaviour
             fontStyle = FontStyle.Normal
         };
         hintStyle.normal.textColor = new Color(.72f, .8f, .9f, 1f);
-        GUI.Label(new Rect(29, PlanetMinimap.Bottom + 39, 330, 20),
+        GUI.Label(new Rect(15, PlanetMinimap.Bottom + 31, 240, 20),
             "SCROLL  //  ADJUST THRUST", hintStyle);
 
         if (!charging)
