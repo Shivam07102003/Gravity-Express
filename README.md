@@ -156,43 +156,43 @@ Final 1 through Final 6 show the complete game and its delivery route. Final Ast
 
 ### 🎮 Final 1 — Complete Game
 
-[▶️ Watch Final 1](<Recordings/final%201.mp4>)
+[▶️ Watch Final 1](<Recordings/final 1.mp4>)
 
 ---
 
 ### 🎮 Final 2 — Complete Game
 
-[▶️ Watch Final 2](<Recordings/final%202.mp4>)
+[▶️ Watch Final 2](<Recordings/final 2.mp4>)
 
 ---
 
 ### 🎮 Final 3 — Complete Game
 
-[▶️ Watch Final 3](<Recordings/final%203.mp4>)
+[▶️ Watch Final 3](<Recordings/final 3.mp4>)
 
 ---
 
 ### 🎮 Final 4 — Complete Game
 
-[▶️ Watch Final 4](<Recordings/final%204.mp4>)
+[▶️ Watch Final 4](<Recordings/final 4.mp4>)
 
 ---
 
 ### 🎮 Final 5 — Complete Game
 
-[▶️ Watch Final 5](<Recordings/final%205.mp4>)
+[▶️ Watch Final 5](<Recordings/final 5.mp4>)
 
 ---
 
 ### 🎮 Final 6 — Complete Game
 
-[▶️ Watch Final 6](<Recordings/final%206.mp4>)
+[▶️ Watch Final 6](<Recordings/final 6.mp4>)
 
 ---
 
 ### ☄️ Final Asteroids — Asteroid Interaction
 
-[▶️ Watch Final Asteroids](<Recordings/final%20asteroids.mp4>)
+[▶️ Watch Final Asteroids](<Recordings/final asteroids.mp4>)
 
 ## 🛠️ Development Information
 
