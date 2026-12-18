@@ -235,7 +235,7 @@ public class MainMenuManager : MonoBehaviour
         contentRect.anchorMax = new Vector2(.5f, .5f);
         contentRect.pivot = new Vector2(.5f, .5f);
         contentRect.anchoredPosition = new Vector2(0f, 25f);
-        contentRect.sizeDelta = new Vector2(980f, 420f);
+        contentRect.sizeDelta = new Vector2(980f, 470f);
 
         GameObject titleObject = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
         titleObject.transform.SetParent(content.transform, false);
@@ -258,20 +258,23 @@ public class MainMenuManager : MonoBehaviour
         bodyRect.anchorMin = new Vector2(.5f, .5f);
         bodyRect.anchorMax = new Vector2(.5f, .5f);
         bodyRect.pivot = new Vector2(.5f, .5f);
-        bodyRect.anchoredPosition = new Vector2(0f, -60f);
-        bodyRect.sizeDelta = new Vector2(900f, 270f);
+        bodyRect.anchoredPosition = new Vector2(0f, -72f);
+        bodyRect.sizeDelta = new Vector2(900f, 350f);
         TMP_Text body = bodyObject.GetComponent<TMP_Text>();
         body.font = font;
         body.text = "WASD / ARROWS    Move and turn\n" +
             "SHIFT             Charge and launch\n" +
             "MOUSE WHEEL       Adjust launch power\n" +
             "SPACE             Normal jump\n" +
+            "F                 Boost while airborne\n" +
+            "SPACE             Up while airborne\n" +
+            "LEFT CTRL         Down while airborne\n" +
             "E                 Pick up / deliver package\n" +
             "Q                 Drop package\n" +
-            "R                 Return to last launch (grounded)\n" +
+            "R                 Recover to last launch / start\n" +
             "ESC               Pause game\n\n" +
             "Land on the pickup planet, then reach the orange delivery marker.";
-        body.fontSize = 24f;
+        body.fontSize = 22f;
         body.alignment = TextAlignmentOptions.Left;
         body.textWrappingMode = TextWrappingModes.NoWrap;
         body.color = new Color(.82f, .9f, 1f);

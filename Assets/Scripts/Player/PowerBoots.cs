@@ -135,7 +135,10 @@ public class PowerBoots : MonoBehaviour
               (Input.GetKey(KeyCode.LeftControl) ? 1f : 0f)
             : 0f;
 
-        if (Input.GetKeyDown(recoverKey) && hasCheckpoint && !IsFlying && playerMovement.IsGrounded)
+        // Recovery must remain available if a short launch gets stuck in the
+        // airborne state. With no launch checkpoint yet, this returns to the
+        // original spawn position.
+        if (Input.GetKeyDown(recoverKey))
         {
             Recover();
             return;
@@ -201,7 +204,9 @@ public class PowerBoots : MonoBehaviour
 
     private bool Grounded()
     {
-        Vector3 up = transform.up;
+        Vector3 up = planetGravity != null
+            ? planetGravity.Up
+            : transform.up;
 
         Vector3 origin =
             transform.position + up * 0.1f;
@@ -433,9 +438,10 @@ public class PowerBoots : MonoBehaviour
         if (!Grounded())
             hasLeftGround = true;
 
-        if (hasLeftGround &&
-            Time.time - launchTime >= minimumFlightTime &&
-            Grounded())
+        // Very small launches can stay inside the ground-check distance and
+        // never trip hasLeftGround. Once the minimum flight window has passed,
+        // reliable contact with a planet is enough to complete the landing.
+        if (Time.time - launchTime >= minimumFlightTime && Grounded())
         {
             RegisterBoostLanding();
             EndFlight();
@@ -509,7 +515,7 @@ public class PowerBoots : MonoBehaviour
 
     private void TryLand(Collision collision)
     {
-        if (!IsFlying || !hasLeftGround ||
+        if (!IsFlying ||
             Time.time - launchTime < minimumFlightTime)
             return;
 
@@ -593,61 +599,58 @@ public class PowerBoots : MonoBehaviour
                 $"Deep space recovery in {Mathf.CeilToInt(remaining)}");
         }
 
-        if (IsFlying)
-        {
-            var button = new Rect(15, PlanetMinimap.Bottom + 4, 150, 20);
-            var boostStyle = new GUIStyle(GUI.skin.label) { fontSize = 11 };
-            if (boostUsed)
-                GUI.Label(button, $"Boost recharging {landingsSinceBoost}/{LandingsPerBoost}", boostStyle);
-            else if (GUI.Button(button, "Boost [F]", boostStyle))
-                Boost();
-            GUI.Label(new Rect(15, PlanetMinimap.Bottom + 23, 245, 24),
-                "Space: Up  |  Left Ctrl: Down");
-            return;
-        }
-
-        GUIStyle powerStyle = new GUIStyle(GUI.skin.label)
-        {
-            fontSize = 16,
-            alignment = TextAnchor.MiddleLeft,
-            fontStyle = FontStyle.Bold,
-            padding = new RectOffset(0, 0, 0, 0)
-        };
-        powerStyle.normal.textColor = new Color(.66f, .95f, 1f, 1f);
-        GUI.Label(new Rect(15, PlanetMinimap.Bottom + 6, 180, 24),
-            "POWER  " + selectedPower.ToString("F0") + "%", powerStyle);
+        // Keep the launch HUD below the minimap with a real row for each
+        // element. The previous hint and charge label shared a y position.
+        float hudY = PlanetMinimap.Bottom + 4f;
+        Rect powerRect = new Rect(15f, hudY, 250f, 28f);
+        DrawHudMeter(powerRect, SelectedPower01, "POWER LEVEL", selectedPower.ToString("F0") + "%",
+            new Color(.035f, .16f, .28f, .96f), new Color(.08f, .62f, .72f, 1f));
 
         GUIStyle hintStyle = new GUIStyle(GUI.skin.label)
         {
-            fontSize = 13,
+            fontSize = 12,
             alignment = TextAnchor.MiddleLeft,
-            fontStyle = FontStyle.Normal
+            fontStyle = FontStyle.Bold
         };
-        hintStyle.normal.textColor = new Color(.72f, .8f, .9f, 1f);
-        GUI.Label(new Rect(15, PlanetMinimap.Bottom + 31, 240, 20),
-            "SCROLL  //  ADJUST THRUST", hintStyle);
+        hintStyle.normal.textColor = new Color(.72f, .86f, .95f, 1f);
+        GUI.Label(new Rect(17f, hudY + 31f, 250f, 18f), "MOUSE WHEEL  //  ADJUST THRUST", hintStyle);
 
         if (!charging)
             return;
 
-        GUI.Label(
-            new Rect(15, PlanetMinimap.Bottom + 32, 330, 25),
-            "THRUST CHARGE  //  " +
-            Mathf.RoundToInt(Charge01 * 100f) + "%"
-        );
+        Rect chargeRect = new Rect(15f, hudY + 54f, 250f, 28f);
+        DrawHudMeter(chargeRect, Charge01, "THRUST CHARGE",
+            Mathf.RoundToInt(Charge01 * 100f) + "%",
+            new Color(.035f, .16f, .28f, .96f), new Color(1f, .55f, .23f, 1f));
+    }
 
-        GUI.Box(
-            new Rect(15, PlanetMinimap.Bottom + 62, 220, 24),
-            ""
-        );
+    private static void DrawHudMeter(Rect rect, float value, string title, string amount,
+        Color background, Color fill)
+    {
+        value = Mathf.Clamp01(value);
+        GUI.color = background;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = fill;
+        GUI.DrawTexture(new Rect(rect.x + 2f, rect.y + 2f,
+            (rect.width - 4f) * value, rect.height - 4f), Texture2D.whiteTexture);
+        GUI.color = new Color(.35f, .85f, 1f, .9f);
+        GUI.DrawTexture(new Rect(rect.x, rect.y, rect.width, 1f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(rect.x, rect.yMax - 1f, rect.width, 1f), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(rect.x, rect.y, 1f, rect.height), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(rect.xMax - 1f, rect.y, 1f, rect.height), Texture2D.whiteTexture);
 
-        GUI.Box(
-            new Rect(
-                17, PlanetMinimap.Bottom + 64,
-                216f * Charge01,
-                20
-            ),
-            ""
-        );
+        GUIStyle labelStyle = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = 12,
+            alignment = TextAnchor.MiddleLeft,
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset(9, 0, 0, 0)
+        };
+        labelStyle.normal.textColor = Color.white;
+        GUI.Label(rect, title, labelStyle);
+        labelStyle.alignment = TextAnchor.MiddleRight;
+        labelStyle.padding = new RectOffset(0, 9, 0, 0);
+        GUI.Label(rect, amount, labelStyle);
+        GUI.color = Color.white;
     }
 }
