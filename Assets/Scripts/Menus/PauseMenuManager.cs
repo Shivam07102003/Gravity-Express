@@ -187,10 +187,11 @@ public class PauseMenuManager : MonoBehaviour
 
         for (int i = 0; i < 5; i++)
         {
+            float fill = Mathf.Clamp01(stars - i);
+            Texture2D texture = fill >= 1f ? fullStar : fill >= .5f ? halfStar : emptyStar;
             GameObject starObject = new GameObject(
                 "Star_" + (i + 1),
-                typeof(RectTransform),
-                typeof(RawImage));
+                typeof(RectTransform));
             starObject.transform.SetParent(starDisplay.transform, false);
             RectTransform starRect = starObject.GetComponent<RectTransform>();
             starRect.anchorMin = new Vector2(.5f, .5f);
@@ -203,9 +204,18 @@ public class PauseMenuManager : MonoBehaviour
             var fit = starObject.AddComponent<AspectRatioFitter>();
             fit.aspectRatio = 1f;
             fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            RawImage graphic = starObject.GetComponent<RawImage>();
-            graphic.texture = stars - i >= 1f ? fullStar : stars - i >= .5f ? halfStar : emptyStar;
-            graphic.raycastTarget = false;
+            if (texture != null)
+            {
+                var graphic = starObject.AddComponent<RawImage>();
+                graphic.texture = texture;
+                graphic.raycastTarget = false;
+            }
+            else
+            {
+                var graphic = starObject.AddComponent<StarRatingGraphic>();
+                graphic.SetFill(fill);
+                graphic.raycastTarget = false;
+            }
         }
 
         TMP_Text advice = Instantiate(title, title.transform.parent);

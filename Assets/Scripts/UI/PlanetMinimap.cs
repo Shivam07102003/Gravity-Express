@@ -21,10 +21,10 @@ public class PlanetMinimap : MonoBehaviour
     private static readonly Color PickupColor = new Color(.25f, .95f, 1f);
     private static readonly Color DeliveryColor = new Color(1f, .62f, .18f);
 
-    private static float Width => Mathf.Min(560f, Mathf.Max(300f, Screen.width * .44f));
-    private static float Height => Mathf.Min(350f, Width * .63f);
+    private static float Width => Mathf.Min(340f, Mathf.Max(260f, Screen.width * .30f));
+    private static float Height => Width * .52f;
     private static float LegendGap => 8f;
-    private static float LegendHeight => 74f;
+    private static float LegendHeight => 46f;
     public static float Bottom => 10f + Height + LegendGap + LegendHeight;
 
     private void Start()
@@ -142,23 +142,21 @@ public class PlanetMinimap : MonoBehaviour
         DrawDot(player, 9f, PlayerColor);
         if (showLegend)
         {
-            Rect legend = new Rect(panel.x, panel.yMax + LegendGap, 520f, LegendHeight);
+            Rect legend = new Rect(panel.x, panel.yMax + LegendGap, Width, LegendHeight);
             Fill(legend, new Color(.02f, .035f, .09f, .94f));
             DrawFrame(legend, new Color(.22f, .55f, .8f, .55f));
-            GUI.color = Color.white;
-            GUI.Label(new Rect(legend.x + 12, legend.y + 7, 100, 18), "LEGEND");
             GUI.color = PlayerColor;
-            GUI.Label(new Rect(legend.x + 82, legend.y + 7, 78, 18), "✦ YOU");
+            GUI.Label(new Rect(legend.x + 8, legend.y + 4, 60, 18), "✦ YOU");
             GUI.color = new Color(.7f, .85f, 1f);
-            GUI.Label(new Rect(legend.x + 160, legend.y + 7, 130, 18), "● PLANET");
+            GUI.Label(new Rect(legend.x + 70, legend.y + 4, 90, 18), "● PLANET");
             GUI.color = new Color(1f, .82f, .68f);
-            GUI.Label(new Rect(legend.x + 12, legend.y + 28, 110, 18), "◯ ORBIT");
+            GUI.Label(new Rect(legend.x + 161, legend.y + 4, 90, 18), "◯ ORBIT");
             GUI.color = Belt;
-            GUI.Label(new Rect(legend.x + 122, legend.y + 28, 170, 18), "· ASTEROID BELT");
+            GUI.Label(new Rect(legend.x + 8, legend.y + 23, 120, 18), "· ASTEROIDS");
             GUI.color = PickupColor;
-            GUI.Label(new Rect(legend.x + 300, legend.y + 7, 110, 18), "◆ PICKUP");
+            GUI.Label(new Rect(legend.x + 91, legend.y + 23, 80, 18), "◆ PICKUP");
             GUI.color = DeliveryColor;
-            GUI.Label(new Rect(legend.x + 410, legend.y + 7, 110, 18), "◆ DELIVERY");
+            GUI.Label(new Rect(legend.x + 168, legend.y + 23, 90, 18), "◆ DELIVERY");
         }
         GUI.color = Color.white;
     }
